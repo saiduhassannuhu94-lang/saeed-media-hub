@@ -491,7 +491,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typingElement) {
 
         const typingText =
-            "Empowering Creativity Through AI & Technology";
+            "Creative content that helps your brand get noticed";
 
 
         let typingIndex = 0;
