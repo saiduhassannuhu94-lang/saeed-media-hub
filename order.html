@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07142b">
+  <meta name="description" content="Request a creative service quotation from Saeed Media Hub through WhatsApp.">
+  <title>Start an Order | Saeed Media Hub</title>
+  <style>
+    :root { color-scheme: dark; --bg:#07142b; --panel:#10213b; --green:#00e676; --muted:#aebed0; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:24px 16px; font-family:Arial,sans-serif; color:#fff; background:radial-gradient(circle at top,#142b49,var(--bg) 55%); }
+    .wrap { width:100%; max-width:680px; margin:0 auto; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; }
+    .brand { font-weight:800; letter-spacing:.2px; }
+    .back { color:var(--green); text-decoration:none; font-size:14px; }
+    .card { padding:clamp(22px,5vw,36px); background:rgba(16,33,59,.92); border:1px solid rgba(255,255,255,.1); border-radius:22px; box-shadow:0 22px 70px rgba(0,0,0,.25); }
+    h1 { margin:0 0 8px; font-size:clamp(26px,5vw,36px); }
+    .intro { color:var(--muted); line-height:1.6; margin:0 0 25px; }
+    label { display:block; margin:16px 0 7px; font-size:14px; font-weight:700; }
+    input,select,textarea { width:100%; min-height:48px; padding:12px 13px; border:1px solid rgba(255,255,255,.16); border-radius:11px; color:#fff; background:#09182c; font:inherit; }
+    textarea { min-height:120px; resize:vertical; }
+    input:focus,select:focus,textarea:focus { outline:2px solid rgba(0,230,118,.45); border-color:var(--green); }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .hint { margin:8px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+    button { width:100%; min-height:52px; margin-top:22px; border:0; border-radius:12px; background:var(--green); color:#031326; font-size:16px; font-weight:800; cursor:pointer; }
+    button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+    .notice { margin-top:16px; padding:13px; border-radius:11px; background:rgba(0,230,118,.08); color:#d7f8e7; font-size:13px; line-height:1.55; }
+    footer { margin:20px 0 0; text-align:center; color:var(--muted); font-size:12px; }
+    @media(max-width:520px) { .grid { grid-template-columns:1fr; gap:0; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top"><div class="brand">Saeed Media Hub</div><a class="back" href="index.html">← Back to website</a></div>
+    <section class="card">
+      <h1>Tell us about your project</h1>
+      <p class="intro">Complete this short brief. We will prepare a WhatsApp message so you can review it and send it to our team. A quotation and timeline will be confirmed before production starts.</p>
+      <form id="orderForm">
+        <label for="customerName">Your name</label>
+        <input id="customerName" name="customerName" autocomplete="name" required maxlength="80" placeholder="Enter your name">
+        <div class="grid">
+          <div>
+            <label for="customerType">I am ordering as</label>
+            <select id="customerType" name="customerType" required>
+              <option value="Individual">Individual</option>
+              <option value="Content creator">Content creator</option>
+              <option value="Business or organization">Business or organization</option>
+            </select>
+          </div>
+          <div>
+            <label for="service">Service needed</label>
+            <select id="service" name="service" required>
+              <option value="Flyer or poster design">Flyer or poster design</option>
+              <option value="Social media design package">Social media design package</option>
+              <option value="Logo or brand design">Logo or brand design</option>
+              <option value="Short promotional video editing">Short promotional video editing</option>
+              <option value="Other creative request">Other creative request</option>
+            </select>
+          </div>
+        </div>
+        <label for="projectBrief">What do you need?</label>
+        <textarea id="projectBrief" name="projectBrief" required maxlength="1200" placeholder="Describe the design or video, what it is for, and any important text or ideas."></textarea>
+        <div class="grid">
+          <div>
+            <label for="deadline">Preferred deadline</label>
+            <input id="deadline" name="deadline" type="date">
+          </div>
+          <div>
+            <label for="budget">Approximate budget (optional)</label>
+            <input id="budget" name="budget" maxlength="60" placeholder="e.g. ₦5,000–₦10,000">
+          </div>
+        </div>
+        <label for="reference">Reference link (optional)</label>
+        <input id="reference" name="reference" type="url" maxlength="300" placeholder="Link to an example or reference">
+        <p class="hint">Please do not enter passwords, bank details or sensitive personal information here.</p>
+        <button type="submit">Continue to WhatsApp</button>
+      </form>
+      <div class="notice">This form does not store your details on the website. It prepares a message for WhatsApp. Review the message and choose Send in WhatsApp yourself.</div>
+    </section>
+    <footer>We confirm the final price, scope and delivery date with you before work begins.</footer>
+  </main>
+  <script>
+    const form = document.getElementById("orderForm");
+    const serviceSelect = document.getElementById("service");
+    const params = new URLSearchParams(window.location.search);
+    const preset = params.get("service");
+    const presets = {
+      "graphic-design": "Flyer or poster design",
+      "social-design": "Social media design package",
+      "video-editing": "Short promotional video editing"
+    };
+    if (preset && presets[preset]) serviceSelect.value = presets[preset];
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const value = function (id) { return document.getElementById(id).value.trim(); };
+      const lines = [
+        "Hello Saeed Media Hub, I would like to request a quotation.",
+        "",
+        "Name: " + value("customerName"),
+        "Customer type: " + value("customerType"),
+        "Service: " + value("service"),
+        "Project brief: " + value("projectBrief"),
+        "Preferred deadline: " + (value("deadline") || "Not specified"),
+        "Approximate budget: " + (value("budget") || "Not specified"),
+        "Reference link: " + (value("reference") || "None"),
+        "",
+        "Please confirm the price, scope and delivery timeline."
+      ];
+      const url = "https://wa.me/2347077992618?text=" + encodeURIComponent(lines.join("\n"));
+      window.location.href = url;
+    });
+  </script>
+</body>
+</html>
