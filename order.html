@@ -55,6 +55,7 @@
               <option value="Social media design package">Social media design package</option>
               <option value="Logo or brand design">Logo or brand design</option>
               <option value="Short promotional video editing">Short promotional video editing</option>
+              <option value="Website or landing page">Website or landing page</option>
               <option value="Other creative request">Other creative request</option>
             </select>
           </div>
@@ -88,7 +89,8 @@
     const presets = {
       "graphic-design": "Flyer or poster design",
       "social-design": "Social media design package",
-      "video-editing": "Short promotional video editing"
+      "video-editing": "Short promotional video editing",
+      "website-design": "Website or landing page"
     };
     if (preset && presets[preset]) serviceSelect.value = presets[preset];
     form.addEventListener("submit", function (event) {
