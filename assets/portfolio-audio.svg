@@ -1,1 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07152b"/><stop offset="1" stop-color="#102f3a"/></linearGradient><linearGradient id="neon"><stop stop-color="#00e676"/><stop offset="1" stop-color="#8dffbc"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="16"/></filter></defs><rect width="1200" height="800" fill="url(#bg)"/><circle cx="880" cy="390" r="245" fill="#00e676" opacity=".14" filter="url(#glow)"/><path d="M0 0h300L0 300zM1200 800H900l300-300z" fill="#00e676" opacity=".12"/><text x="76" y="100" fill="#00e676" font-family="Arial" font-size="25" letter-spacing="7">CONCEPT CAMPAIGN 01</text><text x="76" y="205" fill="#f5f8fc" font-family="Arial" font-size="82" font-weight="700">SOUND</text><text x="76" y="295" fill="#f5f8fc" font-family="Arial" font-size="82" font-weight="700">WITHOUT</text><text x="76" y="385" fill="#00e676" font-family="Arial" font-size="82" font-weight="700">LIMITS.</text><text x="80" y="452" fill="#b2c1d3" font-family="Arial" font-size="25">A bold product-advert direction</text><ellipse cx="850" cy="680" rx="280" ry="38" fill="#000" opacity=".4"/><g transform="translate(630 160)"><ellipse cx="210" cy="355" rx="215" ry="36" fill="#000" opacity=".4"/><rect x="70" y="60" width="280" height="290" rx="85" fill="#111c2d" stroke="#00e676" stroke-width="8"/><rect x="98" y="82" width="224" height="245" rx="66" fill="#26384a"/><path d="M120 158q90-75 180 0" fill="none" stroke="#52766a" stroke-width="5" opacity=".6"/><g fill="#0c1524" stroke="url(#neon)" stroke-width="8"><path d="M12 255c-18-66 5-128 56-145 42-14 79 24 80 75l-5 115c-2 39-42 65-79 48-29-14-43-51-52-93z"/><path d="M263 185c0-51 37-89 79-75 51 17 74 79 56 145-9 42-23 79-52 93-37 17-77-9-79-48z"/></g><g fill="#00e676"><circle cx="80" cy="225" r="12"/><circle cx="330" cy="225" r="12"/></g></g><path d="M80 560h390" stroke="#00e676" stroke-width="3"/><text x="80" y="615" fill="#f5f8fc" font-family="Arial" font-size="26" font-weight="700">PRODUCT VISUAL • DIGITAL AD</text><text x="80" y="662" fill="#9fb0c8" font-family="Arial" font-size="20">SAMPLE DESIGN · NOT A CLIENT COMMISSION</text><text x="80" y="738" fill="#00e676" font-family="Arial" font-size="20" letter-spacing="5">SAEED MEDIA HUB</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">Sound Without Limits product advertising concept</title><desc id="desc">A premium navy and electric green wireless earbuds campaign concept.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#050b16"/><stop offset=".55" stop-color="#10243a"/><stop offset="1" stop-color="#061a20"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#00e676" stop-opacity=".35"/><stop offset="1" stop-color="#00e676" stop-opacity="0"/></radialGradient>
+<linearGradient id="case" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#45566a"/><stop offset=".25" stop-color="#121e2d"/><stop offset="1" stop-color="#03070d"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8e3e9"/><stop offset=".45" stop-color="#607487"/><stop offset="1" stop-color="#111b27"/></linearGradient>
+<filter id="shadow"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect width="1200" height="800" fill="url(#bg)"/>
+<circle cx="855" cy="385" r="390" fill="url(#halo)"/>
+<path d="M0 0h1200v12H0z" fill="#00e676"/><path d="M0 780h1200v20H0z" fill="#00e676" opacity=".8"/>
+<g opacity=".18" stroke="#9ab2c5" fill="none"><path d="M0 600L440 160M0 700L560 140M700 0L1200 500M820 0L1200 380" stroke-width="2"/></g>
+<text x="76" y="95" fill="#00e676" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="7">PRODUCT CAMPAIGN / 01</text>
+<text x="72" y="220" fill="#f5f8fc" font-family="Arial,sans-serif" font-size="88" font-weight="800" letter-spacing="-3">SOUND</text>
+<text x="72" y="315" fill="#f5f8fc" font-family="Arial,sans-serif" font-size="88" font-weight="800" letter-spacing="-3">WITHOUT</text>
+<text x="72" y="410" fill="#00e676" font-family="Arial,sans-serif" font-size="88" font-weight="800" letter-spacing="-3">LIMITS.</text>
+<text x="80" y="470" fill="#bdcbd8" font-family="Arial,sans-serif" font-size="25">A product-first visual direction</text>
+<rect x="80" y="520" width="270" height="3" rx="2" fill="#00e676"/>
+<text x="80" y="570" fill="#f5f8fc" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="3">WIRELESS AUDIO</text>
+<text x="80" y="610" fill="#8ea3b7" font-family="Arial,sans-serif" font-size="17" letter-spacing="2">SOCIAL ADVERT CONCEPT</text>
+<ellipse cx="855" cy="665" rx="260" ry="42" fill="#000" opacity=".7" filter="url(#shadow)"/>
+<g transform="translate(610 180)">
+<ellipse cx="245" cy="440" rx="250" ry="35" fill="#000" opacity=".55"/>
+<rect x="55" y="135" width="390" height="285" rx="100" fill="url(#case)" stroke="#5e7587" stroke-width="5"/>
+<rect x="75" y="155" width="350" height="240" rx="82" fill="#0a1420" stroke="#263b4b" stroke-width="3"/>
+<path d="M95 205Q250 85 405 205" fill="none" stroke="#00e676" stroke-opacity=".6" stroke-width="5"/>
+<path d="M85 355Q250 410 415 355" fill="none" stroke="#6b8795" stroke-opacity=".35" stroke-width="4"/>
+<circle cx="250" cy="375" r="8" fill="#00e676"/>
+<g transform="translate(80 5)">
+<path d="M25 80C-8 105 -6 170 20 211l38 65c14 23 46 26 63 6 11-13 12-31 3-46l-29-49c-8-14-10-29-6-44l7-26c8-32-29-57-71-37z" fill="url(#metal)" stroke="#b4c4cf" stroke-width="5"/>
+<path d="M52 104c-7 22 0 45 13 62l25 34" fill="none" stroke="#07111d" stroke-width="14" stroke-linecap="round"/>
+<path d="M290 80c33 25 31 90 5 131l-38 65c-14 23-46 26-63 6-11-13-12-31-3-46l29-49c8-14 10-29 6-44l-7-26c-8-32 29-57 71-37z" fill="url(#metal)" stroke="#b4c4cf" stroke-width="5"/>
+<path d="M263 104c7 22 0 45-13 62l-25 34" fill="none" stroke="#07111d" stroke-width="14" stroke-linecap="round"/>
+<circle cx="48" cy="123" r="7" fill="#00e676"/><circle cx="318" cy="123" r="7" fill="#00e676"/>
+</g>
+</g>
+<text x="1110" y="735" text-anchor="end" fill="#00e676" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="4">SAEED MEDIA HUB</text>
+<text x="80" y="735" fill="#8297aa" font-family="Arial,sans-serif" font-size="15" letter-spacing="2">ORIGINAL CONCEPT SAMPLE · NOT A CLIENT COMMISSION</text>
+</svg>
