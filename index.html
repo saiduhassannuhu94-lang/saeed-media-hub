@@ -230,69 +230,61 @@
 
 
         <!-- =================================
-             HERO / HOME DASHBOARD
+             HERO / INTERACTIVE STUDIO SHOWCASE
         ================================== -->
-
         <section class="hero">
-
-
-            <div class="hero-content">
-
-
-                <div class="hero-badge">
-
-                    🚀 Digital Innovation
-                    & Technology
-
+            <div class="hero-layout">
+                <div class="hero-content">
+                    <div class="hero-badge">✦ Technology. Creativity. Intelligence.</div>
+                    <p class="hero-eyebrow">CREATIVE SERVICES FOR GROWING BRANDS</p>
+                    <h1>Saeed Media Hub</h1>
+                    <h2 id="typing">Creative work with a clear purpose.</h2>
+                    <p>We turn ideas into standout visuals, short-form videos and focused web experiences. Explore what we create, understand the process and request a clear quote before work begins.</p>
+                    <div class="hero-buttons">
+                        <a href="#services" class="btn1">Explore Services</a>
+                        <a href="order.html" class="btn2">Start an Order</a>
+                        <a href="packages.html" class="btn2">View Packages</a>
+                    </div>
+                    <div class="hero-trust-line"><span>✓ Clear project scope</span><span>✓ Quote before work</span><span>✓ Direct communication</span></div>
                 </div>
 
-
-                <h1>
-
-                    Saeed Media Hub
-
-                </h1>
-
-
-                <h2 id="typing"></h2>
-
-
-                <p>
-
-                    Graphic design, social media creatives and short promotional videos for individuals, creators and growing businesses.
-
-                </p>
-
-
-
-                <!-- HERO BUTTONS -->
-
-                <div class="hero-buttons">
-
-
-                    <a
-                        href="#services"
-                        class="btn1"
-                    >
-
-                        Explore Services
-
-                    </a>
-
-
-                    <a href="order.html" class="btn2">Start an Order</a>
-
-                    <a href="packages.html" class="btn2">View Packages</a>
-
-
+                <div class="hero-dashboard" aria-label="Rotating showcase of Saeed Media Hub creative services">
+                    <div class="dashboard-topbar">
+                        <div class="dashboard-brand"><span class="dashboard-mark">S</span><span><strong>SAEED MEDIA HUB</strong><small>CREATIVE STUDIO</small></span></div>
+                        <span class="dashboard-live"><i></i> STUDIO SHOWCASE</span>
+                    </div>
+                    <div class="dashboard-heading"><div><span>WHAT WE CAN CREATE</span><h3>Ideas into impact.</h3></div><span class="dashboard-count" id="showcase-count">01 / 04</span></div>
+                    <div class="showcase-stage" aria-live="polite">
+                        <article class="showcase-slide active" data-showcase-slide="0">
+                            <div class="showcase-copy"><span class="showcase-kicker">01 · VISUAL DESIGN</span><h4>Make your brand impossible to ignore.</h4><p>Flyers, product adverts, event posters and polished brand materials.</p><a href="order.html?service=graphic-design">Explore graphic design <b>↗</b></a></div>
+                            <div class="showcase-art"><img src="assets/portfolio-event.svg" alt="Night of Sound event poster design concept"></div>
+                        </article>
+                        <article class="showcase-slide" data-showcase-slide="1">
+                            <div class="showcase-copy"><span class="showcase-kicker">02 · SOCIAL CONTENT</span><h4>Show up consistently. Look professional.</h4><p>Coordinated social graphics and campaign content for your platforms.</p><a href="order.html?service=social-design">Explore social design <b>↗</b></a></div>
+                            <div class="showcase-art"><img src="assets/portfolio-skincare.svg" alt="Botanical skincare social campaign concept"></div>
+                        </article>
+                        <article class="showcase-slide" data-showcase-slide="2">
+                            <div class="showcase-copy"><span class="showcase-kicker">03 · PRODUCT PROMOTION</span><h4>Give people a reason to take a closer look.</h4><p>Product-led creative, promotional edits and short-form video direction.</p><a href="order.html?service=video-editing">Explore video services <b>↗</b></a></div>
+                            <div class="showcase-art"><img src="assets/portfolio-food.svg" alt="Food product advertising concept"></div>
+                        </article>
+                        <article class="showcase-slide" data-showcase-slide="3">
+                            <div class="showcase-copy"><span class="showcase-kicker">04 · DIGITAL PRESENCE</span><h4>Turn visitors into real enquiries.</h4><p>Responsive business landing pages designed to explain your offer and guide action.</p><a href="order.html?service=website-design">Explore web design <b>↗</b></a></div>
+                            <div class="showcase-art"><img src="assets/portfolio-website.svg" alt="Responsive business landing page concept"></div>
+                        </article>
+                    </div>
+                    <div class="dashboard-bottom">
+                        <div class="showcase-dots" role="group" aria-label="Choose a showcase slide">
+                            <button class="showcase-dot active" type="button" data-showcase-go="0" aria-label="Show visual design" aria-pressed="true"></button>
+                            <button class="showcase-dot" type="button" data-showcase-go="1" aria-label="Show social content" aria-pressed="false"></button>
+                            <button class="showcase-dot" type="button" data-showcase-go="2" aria-label="Show product promotion" aria-pressed="false"></button>
+                            <button class="showcase-dot" type="button" data-showcase-go="3" aria-label="Show digital presence" aria-pressed="false"></button>
+                        </div>
+                        <div class="showcase-controls"><button type="button" id="showcase-prev" aria-label="Previous showcase">←</button><button type="button" id="showcase-next" aria-label="Next showcase">→</button></div>
+                    </div>
+                    <div class="dashboard-footnote">CONCEPT WORK · REAL SERVICE OPTIONS · QUOTES BEFORE COMMITMENT</div>
                 </div>
-
-
             </div>
-
-
         </section>
-
 
 
         <!-- =================================
