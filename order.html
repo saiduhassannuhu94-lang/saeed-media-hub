@@ -60,8 +60,12 @@
             </select>
           </div>
         </div>
+        <label for="brandName">Business or project name (optional)</label>
+        <input id="brandName" name="brandName" maxlength="100" placeholder="Name of your brand, event or project">
         <label for="projectBrief">What do you need?</label>
         <textarea id="projectBrief" name="projectBrief" required maxlength="1200" placeholder="Describe the design or video, what it is for, and any important text or ideas."></textarea>
+        <label for="deliverables">What should we deliver? (optional)</label>
+        <input id="deliverables" name="deliverables" maxlength="240" placeholder="e.g. 2 flyers, 5 social posts, 1 edited reel">
         <div class="grid">
           <div>
             <label for="deadline">Preferred deadline</label>
@@ -72,10 +76,18 @@
             <input id="budget" name="budget" maxlength="60" placeholder="e.g. ₦5,000–₦10,000">
           </div>
         </div>
-        <label for="reference">Reference link (optional)</label>
-        <input id="reference" name="reference" type="url" maxlength="300" placeholder="Link to an example or reference">
+        <div class="grid">
+          <div>
+            <label for="customerEmail">Email address (optional)</label>
+            <input id="customerEmail" name="customerEmail" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com">
+          </div>
+          <div>
+            <label for="reference">Reference link (optional)</label>
+            <input id="reference" name="reference" type="url" maxlength="300" placeholder="Link to an example or reference">
+          </div>
+        </div>
         <p class="hint">Please do not enter passwords, bank details or sensitive personal information here.</p>
-        <button type="submit">Continue to WhatsApp</button>
+        <button type="submit">Review &amp; Continue to WhatsApp</button>
       </form>
       <div class="notice">This form does not store your details on the website. It prepares a message for WhatsApp. Review the message and choose Send in WhatsApp yourself.</div>
     </section>
@@ -108,9 +120,12 @@
         "Name: " + value("customerName"),
         "Customer type: " + value("customerType"),
         "Service: " + value("service"),
+        "Business or project name: " + (value("brandName") || "Not provided"),
         "Project brief: " + value("projectBrief"),
+        "Deliverables requested: " + (value("deliverables") || "To be discussed"),
         "Preferred deadline: " + (value("deadline") || "Not specified"),
         "Approximate budget: " + (value("budget") || "Not specified"),
+        "Email: " + (value("customerEmail") || "Not provided"),
         "Reference link: " + (value("reference") || "None"),
         "",
         "Please confirm the price, scope and delivery timeline."
