@@ -42,6 +42,11 @@ function isValidCode(candidate, expected) {
 function allowRequest(ip) {
   const now = Date.now();
   const entry = windows.get(ip);
+  if (windows.size > 5000) {
+    for (const [key, value] of windows) {
+      if (now - value.start > WINDOW_MS) windows.delete(key);
+    }
+  }
   if (!entry || now - entry.start > WINDOW_MS) {
     windows.set(ip, { start: now, count: 1 });
     return true;
@@ -108,7 +113,7 @@ module.exports = async function handler(req, res) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+        model: process.env.OPENAI_MODEL || "gpt-6-luna",
         instructions: SYSTEM_INSTRUCTIONS,
         input: messages,
         max_output_tokens: 900,
