@@ -49,13 +49,16 @@
             </select>
           </div>
           <div>
-            <label for="service">Service needed</label>
+            <label for="service">Service or bundle needed</label>
             <select id="service" name="service" required>
               <option value="Flyer or poster design">Flyer or poster design</option>
               <option value="Social media design package">Social media design package</option>
               <option value="Logo or brand starter">Logo or brand starter</option>
               <option value="Short promotional video editing">Short promotional video editing</option>
               <option value="Website or landing page">Website or landing page</option>
+              <option value="Business Launch Bundle">Business Launch Bundle (brand + flyer + landing page)</option>
+              <option value="Product Launch Bundle">Product Launch Bundle (advert + promo video + social content)</option>
+              <option value="Social Growth Bundle">Social Growth Bundle (monthly social content)</option>
               <option value="Other creative request">Other creative request</option>
             </select>
           </div>
@@ -103,7 +106,10 @@
       "social-design": "Social media design package",
       "video-editing": "Short promotional video editing",
       "brand-design": "Logo or brand starter",
-      "website-design": "Website or landing page"
+      "website-design": "Website or landing page",
+      "bundle-business-launch": "Business Launch Bundle",
+      "bundle-product-launch": "Product Launch Bundle",
+      "bundle-social-growth": "Social Growth Bundle"
     };
     if (preset && presets[preset]) serviceSelect.value = presets[preset];
     const deadlineInput = document.getElementById("deadline");
