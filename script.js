@@ -1018,6 +1018,73 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
+       15. INTERACTIVE HERO SHOWCASE
+       ===================================== */
+    const showcaseSlides = Array.from(document.querySelectorAll("[data-showcase-slide]"));
+    const showcaseDots = Array.from(document.querySelectorAll("[data-showcase-go]"));
+    const showcaseCount = document.getElementById("showcase-count");
+    const showcasePrev = document.getElementById("showcase-prev");
+    const showcaseNext = document.getElementById("showcase-next");
+    const showcasePanel = document.querySelector(".hero-dashboard");
+
+    if (showcaseSlides.length && showcaseDots.length) {
+        let activeShowcase = 0;
+        let showcaseTimer = null;
+        const reduceShowcaseMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function showShowcase(index) {
+            activeShowcase = (index + showcaseSlides.length) % showcaseSlides.length;
+            showcaseSlides.forEach((slide, i) => {
+                const active = i === activeShowcase;
+                slide.classList.toggle("active", active);
+                slide.setAttribute("aria-hidden", String(!active));
+            });
+            showcaseDots.forEach((dot, i) => {
+                const active = i === activeShowcase;
+                dot.classList.toggle("active", active);
+                dot.setAttribute("aria-pressed", String(active));
+            });
+            if (showcaseCount) showcaseCount.textContent = String(activeShowcase + 1).padStart(2, "0") + " / " + String(showcaseSlides.length).padStart(2, "0");
+        }
+
+        function stopShowcaseTimer() {
+            if (showcaseTimer) window.clearInterval(showcaseTimer);
+            showcaseTimer = null;
+        }
+
+        function startShowcaseTimer() {
+            stopShowcaseTimer();
+            if (reduceShowcaseMotion || document.hidden) return;
+            showcaseTimer = window.setInterval(() => showShowcase(activeShowcase + 1), 5200);
+        }
+
+        showcaseDots.forEach((dot) => dot.addEventListener("click", () => {
+            showShowcase(Number(dot.getAttribute("data-showcase-go")));
+            startShowcaseTimer();
+        }));
+        if (showcasePrev) showcasePrev.addEventListener("click", () => {
+            showShowcase(activeShowcase - 1);
+            startShowcaseTimer();
+        });
+        if (showcaseNext) showcaseNext.addEventListener("click", () => {
+            showShowcase(activeShowcase + 1);
+            startShowcaseTimer();
+        });
+        if (showcasePanel) {
+            showcasePanel.addEventListener("mouseenter", stopShowcaseTimer);
+            showcasePanel.addEventListener("mouseleave", startShowcaseTimer);
+            showcasePanel.addEventListener("focusin", stopShowcaseTimer);
+            showcasePanel.addEventListener("focusout", startShowcaseTimer);
+        }
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) stopShowcaseTimer();
+            else startShowcaseTimer();
+        });
+        showShowcase(0);
+        startShowcaseTimer();
+    }
+
+    /* =====================================
        16. PAGE READY
        ===================================== */
 
