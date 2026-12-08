@@ -106,8 +106,13 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         if (response.status === 401) {
-          lockSession();
-          throw new Error("That beta access code is not valid. Enter the correct code to continue.");
+          accessCode = "";
+          assistantScreen.classList.add("hidden");
+          accessScreen.classList.remove("hidden");
+          lockBtn.classList.add("hidden");
+          accessForm.reset();
+          accessStatus.textContent = "That beta access code is not valid. Please try again.";
+          return;
         }
         throw new Error(data.error || "The assistant could not complete that request.");
       }
