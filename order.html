@@ -36,6 +36,8 @@
     .next-steps ol { margin:0; padding-left:20px; color:var(--muted); font-size:13px; line-height:1.7; }
     .next-steps li { padding-left:3px; }
     .notice { margin-top:16px; padding:13px; border-radius:11px; background:rgba(0,230,118,.08); color:#d7f8e7; font-size:13px; line-height:1.55; }
+    .anti-spam { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
+    #submitStatus { min-height:20px; color:#f4c15d; }
     footer { margin:20px 0 0; text-align:center; color:var(--muted); font-size:12px; }
     @media(max-width:520px) { .grid { grid-template-columns:1fr; gap:0; } }
   </style>
@@ -45,7 +47,7 @@
     <div class="top"><div class="brand">Saeed Media Hub</div><a class="back" href="index.html">← Back to website</a></div>
     <section class="card">
       <h1>Tell us about your project</h1>
-      <p class="intro">Tell us what you need, who it is for and what result you want. Your answers will be organised into a project request for WhatsApp. No payment is requested at this stage.</p>
+      <p class="intro">Tell us what you need, who it is for and what result you want. When you submit, your request is securely recorded for our team and then prepared for WhatsApp. No payment is requested at this stage.</p>
       <form id="orderForm">
         <label for="customerName">Your name</label>
         <input id="customerName" name="customerName" autocomplete="name" required maxlength="80" placeholder="Enter your name">
@@ -72,6 +74,16 @@
               <option value="Social Growth Bundle">Social Growth Bundle (monthly social content)</option>
               <option value="Other creative request">Other creative request</option>
             </select>
+          </div>
+        </div>
+        <div class="grid">
+          <div>
+            <label for="customerPhone">Phone / WhatsApp number</label>
+            <input id="customerPhone" name="customerPhone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="40" placeholder="+234...">
+          </div>
+          <div>
+            <label for="customerEmail">Email address (optional)</label>
+            <input id="customerEmail" name="customerEmail" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com">
           </div>
         </div>
         <label for="brandName">Business or project name (optional)</label>
@@ -118,15 +130,13 @@
         </div>
         <div class="grid">
           <div>
-            <label for="customerEmail">Email address (optional)</label>
-            <input id="customerEmail" name="customerEmail" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com">
-          </div>
-          <div>
             <label for="reference">Reference link (optional)</label>
             <input id="reference" name="reference" type="url" maxlength="300" placeholder="Link to an example or reference">
           </div>
         </div>
         <p class="hint">Please do not enter passwords, bank details or sensitive personal information here.</p>
+        <div class="anti-spam" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <p id="submitStatus" class="hint" role="status" aria-live="polite"></p>
         <section class="review" aria-live="polite" aria-atomic="true">
           <h2>Your request at a glance</h2>
           <p id="briefPreview">Choose a service and describe your project to build your request summary.</p>
@@ -142,7 +152,7 @@
         </section>
         <button type="submit">Review &amp; Continue to WhatsApp</button>
       </form>
-      <div class="notice">This form does not store your details on the website. It prepares a message for WhatsApp. Review the message and choose Send in WhatsApp yourself.</div>
+      <div class="notice">When you submit, your project request is saved securely so our team can follow it up. WhatsApp then opens with a prepared message. Review it and choose Send yourself.</div>
     </section>
     <p class="privacy-note">Your project brief is prepared for WhatsApp and is not stored on this website. Read our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a>.</p>
   <footer>We confirm the final price, scope and delivery date with you before work begins.</footer>
@@ -164,8 +174,12 @@
       "bundle-social-growth": "Social Growth Bundle"
     };
     if (preset && presets[preset]) serviceSelect.value = presets[preset];
+
     const preview = document.getElementById("briefPreview");
-    const previewFields = ["customerName","customerType","service","brandName","projectBrief","targetAudience","projectGoal","usage","deliverables","deadline","budget"];
+    const status = document.getElementById("submitStatus");
+    const submitButton = form.querySelector('button[type="submit"]');
+    const formStartedAt = Date.now();
+    const previewFields = ["customerName","customerType","service","brandName","projectBrief","targetAudience","projectGoal","usage","deliverables","deadline","budget","customerPhone","customerEmail"];
     function updateBriefPreview() {
       if (!preview) return;
       const read = id => document.getElementById(id).value.trim();
@@ -178,7 +192,8 @@
       const usage = read("usage");
       const deadline = read("deadline") || "Flexible / not specified";
       const budget = read("budget") || "To be discussed";
-      preview.textContent = name + " • " + service + " • " + brand + " • Goal: " + goal + " • Audience: " + audience + " • Use: " + usage + " • Deadline: " + deadline + " • Budget: " + budget + " • Brief: " + project;
+      const phone = read("customerPhone") || "Phone not added";
+      preview.textContent = name + " • " + phone + " • " + service + " • " + brand + " • Goal: " + goal + " • Audience: " + audience + " • Use: " + usage + " • Deadline: " + deadline + " • Budget: " + budget + " • Brief: " + project;
     }
     previewFields.forEach(id => {
       const field = document.getElementById(id);
@@ -188,35 +203,82 @@
       }
     });
     updateBriefPreview();
+
     const deadlineInput = document.getElementById("deadline");
     const today = new Date();
     const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     deadlineInput.min = localToday;
-    form.addEventListener("submit", function (event) {
+
+    form.addEventListener("submit", async function (event) {
       event.preventDefault();
       if (!form.reportValidity()) return;
-      const value = function (id) { return document.getElementById(id).value.trim(); };
-      const lines = [
-        "Hello Saeed Media Hub, I would like to request a quotation.",
-        "",
-        "Name: " + value("customerName"),
-        "Customer type: " + value("customerType"),
-        "Service: " + value("service"),
-        "Business or project name: " + (value("brandName") || "Not provided"),
-        "Project brief: " + value("projectBrief"),
-        "Main goal: " + value("projectGoal"),
-        "Target audience: " + (value("targetAudience") || "Not specified"),
-        "Intended use: " + value("usage"),
-        "Deliverables requested: " + (value("deliverables") || "To be discussed"),
-        "Preferred deadline: " + (value("deadline") || "Not specified"),
-        "Approximate budget: " + (value("budget") || "Not specified"),
-        "Email: " + (value("customerEmail") || "Not provided"),
-        "Reference link: " + (value("reference") || "None"),
-        "",
-        "Please confirm the price, scope and delivery timeline."
-      ];
-      const url = "https://wa.me/2347077992618?text=" + encodeURIComponent(lines.join("\n"));
-      window.location.href = url;
+      const value = id => document.getElementById(id).value.trim();
+      const payload = {
+        customerName: value("customerName"),
+        customerType: value("customerType"),
+        phone: value("customerPhone"),
+        customerEmail: value("customerEmail"),
+        service: value("service"),
+        brandName: value("brandName"),
+        projectBrief: value("projectBrief"),
+        targetAudience: value("targetAudience"),
+        projectGoal: value("projectGoal"),
+        usage: value("usage"),
+        deliverables: value("deliverables"),
+        deadline: value("deadline"),
+        budget: value("budget"),
+        reference: value("reference"),
+        website: value("website"),
+        formStartedAt
+      };
+
+      submitButton.disabled = true;
+      submitButton.textContent = "Saving your request…";
+      status.textContent = "Securely recording your enquiry. Please keep this page open.";
+
+      try {
+        const response = await fetch("https://xzdpeejdgeiqgptvchlh.supabase.co/functions/v1/submit-customer-enquiry", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": "sb_publishable_wdLpGiUR0qw6v5KcJg1eWA_rvBHmHjF"
+          },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok || !result.reference) {
+          throw new Error(result.error || "We could not save your request. Please try again.");
+        }
+
+        status.textContent = "Request saved successfully. Reference: " + result.reference + ". Opening WhatsApp…";
+        const lines = [
+          "Hello Saeed Media Hub, I have submitted a project request through your website.",
+          "",
+          "Enquiry reference: " + result.reference,
+          "Name: " + value("customerName"),
+          "Phone / WhatsApp: " + value("customerPhone"),
+          "Customer type: " + value("customerType"),
+          "Service: " + value("service"),
+          "Business or project name: " + (value("brandName") || "Not provided"),
+          "Project brief: " + value("projectBrief"),
+          "Main goal: " + value("projectGoal"),
+          "Target audience: " + (value("targetAudience") || "Not specified"),
+          "Intended use: " + value("usage"),
+          "Deliverables requested: " + (value("deliverables") || "To be discussed"),
+          "Preferred deadline: " + (value("deadline") || "Not specified"),
+          "Approximate budget: " + (value("budget") || "Not specified"),
+          "Email: " + (value("customerEmail") || "Not provided"),
+          "Reference link: " + (value("reference") || "None"),
+          "",
+          "Please confirm the price, scope and delivery timeline."
+        ];
+        const url = "https://wa.me/2347077992618?text=" + encodeURIComponent(lines.join("\n"));
+        window.location.href = url;
+      } catch (error) {
+        status.textContent = error.message || "Something went wrong. Please try again or contact us on WhatsApp.";
+        submitButton.disabled = false;
+        submitButton.textContent = "Try submitting again";
+      }
     });
   </script>
 </body>
