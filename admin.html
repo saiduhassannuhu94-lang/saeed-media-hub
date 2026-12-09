@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#07142b">
+  <title>Staff Operations | Saeed Media Hub</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <style>
+    :root{color-scheme:dark;--bg:#07142b;--panel:#10213b;--panel2:#0b1a30;--line:#263b56;--green:#00e676;--gold:#f4c15d;--muted:#aebed0;--red:#ff7373}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0,#172d4b,var(--bg) 42%);color:#f7f9fc;font:15px/1.5 Arial,sans-serif;min-height:100vh}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1240px;margin:auto;padding:24px 18px 60px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em}
+    a{color:var(--green);text-decoration:none}.panel{background:rgba(16,33,59,.94);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 55px #0003}
+    h1,h2,h3,p{margin-top:0}h1{font-size:clamp(26px,4vw,36px);margin-bottom:6px}h2{font-size:20px}.muted,.hint{color:var(--muted)}.muted{font-size:13px}
+    .auth{max-width:440px;margin:8vh auto}.field{display:grid;gap:6px;margin:14px 0}.field label{font-size:13px;font-weight:700}.field input,.field select,.field textarea,.toolbar select,.toolbar input{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#07162b;color:#fff}.field textarea{min-height:90px;resize:vertical}
+    .btn{border:0;border-radius:10px;padding:11px 16px;font-weight:800;background:var(--green);color:#031326}.btn.secondary{background:#1c3452;color:#fff;border:1px solid var(--line)}.btn.danger{background:#49232d;color:#ffdce0}.btn:disabled{opacity:.5;cursor:not-allowed}
+    .status{min-height:22px;margin:12px 0;color:var(--gold);font-size:13px}.hidden{display:none!important}
+    .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:24px 0 18px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{background:#132a46;color:#dce7f4;border:1px solid var(--line);padding:9px 13px;border-radius:9px}.tab.active{background:var(--green);color:#041528;border-color:var(--green);font-weight:800}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.stat{padding:16px;border:1px solid var(--line);border-radius:13px;background:#0b1a30}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:25px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.toolbar input{max-width:300px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+    .pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#1a3651;color:#d8e9fa;font-size:11px}.row-actions{display:flex;gap:7px;align-items:center}.row-actions select{max-width:150px;min-height:34px;padding:5px;background:#07162b;color:white;border:1px solid var(--line);border-radius:8px}
+    .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.full{grid-column:1/-1}
+    .empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.section{margin-top:18px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    dialog{width:min(640px,calc(100% - 24px));max-height:88vh;overflow:auto;background:var(--panel);color:white;border:1px solid var(--line);border-radius:16px;padding:22px}dialog::backdrop{background:#000b}.detail-list{display:grid;grid-template-columns:130px 1fr;gap:9px;font-size:13px}.detail-list dt{color:var(--muted)}.detail-list dd{margin:0;overflow-wrap:anywhere}
+    @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.shell{padding:16px 12px 40px}.panel{padding:17px}.auth{margin:5vh auto}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top"><div class="brand">SAEED MEDIA HUB<small>PRIVATE STAFF OPERATIONS</small></div><a href="index.html">← Public website</a></header>
+    <section id="authPanel" class="panel auth">
+      <h1>Staff sign in</h1><p class="muted">Private workspace for authorised Saeed Media Hub staff.</p>
+      <form id="loginForm">
+        <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+        <button class="btn" type="submit">Sign in securely</button>
+      </form>
+      <p id="authStatus" class="status" role="status" aria-live="polite"></p>
+      <p class="hint">Access is restricted. An account must be added to the staff allow-list before it can view business records.</p>
+    </section>
+    <section id="appPanel" class="hidden">
+      <div class="bar"><div><h1>Operations dashboard</h1><p id="welcome" class="muted">Private business workspace</p></div><button id="logoutBtn" class="btn secondary">Sign out</button></div>
+      <div class="stats">
+        <div class="stat"><span>Total enquiries</span><strong id="statTotal">0</strong></div>
+        <div class="stat"><span>Needs review</span><strong id="statReview">0</strong></div>
+        <div class="stat"><span>Active projects</span><strong id="statProjects">0</strong></div>
+        <div class="stat"><span>Quotes awaiting reply</span><strong id="statQuotes">0</strong></div>
+      </div>
+      <nav class="tabs" aria-label="Operations sections">
+        <button class="tab active" data-tab="enquiries">Enquiries</button><button class="tab" data-tab="projects">Projects</button><button class="tab" data-tab="quotes">Quotes</button><button class="tab" data-tab="activity">Communication log</button>
+      </nav>
+      <p id="appStatus" class="status" role="status" aria-live="polite"></p>
+      <section id="view-enquiries" class="panel section">
+        <div class="section-head"><div><h2>Customer enquiries</h2><p class="muted">Record WhatsApp requests and track each lead.</p></div><button class="btn" id="showEnquiryForm">＋ Add enquiry</button></div>
+        <form id="enquiryForm" class="hidden section">
+          <div class="form-grid">
+            <div class="field"><label for="eName">Customer name *</label><input id="eName" required maxlength="100"></div>
+            <div class="field"><label for="ePhone">Phone / WhatsApp *</label><input id="ePhone" required maxlength="40"></div>
+            <div class="field"><label for="eEmail">Email</label><input id="eEmail" type="email" maxlength="150"></div>
+            <div class="field"><label for="eBusiness">Business / project</label><input id="eBusiness" maxlength="120"></div>
+            <div class="field"><label for="eService">Service *</label><input id="eService" required maxlength="150"></div>
+            <div class="field"><label for="eDeadline">Preferred deadline</label><input id="eDeadline" type="date"></div>
+            <div class="field full"><label for="eBrief">Project brief *</label><textarea id="eBrief" required maxlength="3000"></textarea></div>
+            <div class="field"><label for="eBudget">Budget range</label><input id="eBudget" maxlength="100"></div>
+            <div class="field"><label for="eAudience">Target audience</label><input id="eAudience" maxlength="200"></div>
+          </div>
+          <button class="btn" type="submit">Save enquiry</button> <button class="btn secondary" type="button" id="cancelEnquiry">Cancel</button>
+        </form>
+        <div class="toolbar"><input id="enquirySearch" type="search" placeholder="Search customer, phone or service"><select id="statusFilter"><option value="">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="quoted">Quoted</option><option value="approved">Approved</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="declined">Declined</option><option value="archived">Archived</option></select></div>
+        <div id="enquiriesTable" class="table-wrap"><div class="empty">Sign in to load enquiries.</div></div>
+      </section>
+      <section id="view-projects" class="panel section hidden"><div class="section-head"><div><h2>Projects</h2><p class="muted">Track approved work, deadlines and delivery.</p></div></div><div id="projectsTable" class="table-wrap"></div></section>
+      <section id="view-quotes" class="panel section hidden"><div class="section-head"><div><h2>Quotes</h2><p class="muted">Record the agreed scope and NGN quote. No payment is collected here.</p></div></div><div id="quotesTable" class="table-wrap"></div></section>
+      <section id="view-activity" class="panel section hidden"><div class="section-head"><div><h2>Communication history</h2><p class="muted">Record calls, WhatsApp messages, emails and follow-ups.</p></div><button id="showLogForm" class="btn">＋ Log interaction</button></div>
+        <form id="logForm" class="hidden section"><div class="form-grid"><div class="field"><label for="logEnquiry">Enquiry *</label><select id="logEnquiry" required></select></div><div class="field"><label for="logChannel">Channel</label><select id="logChannel"><option value="whatsapp">WhatsApp</option><option value="phone">Phone</option><option value="email">Email</option><option value="in_person">In person</option><option value="other">Other</option></select></div><div class="field"><label for="logDirection">Direction</label><select id="logDirection"><option value="outbound">Outbound</option><option value="inbound">Inbound</option><option value="internal">Internal note</option></select></div><div class="field"><label for="logFollowUp">Next follow-up</label><input id="logFollowUp" type="datetime-local"></div><div class="field full"><label for="logSummary">Summary *</label><textarea id="logSummary" required maxlength="1500"></textarea></div></div><button class="btn" type="submit">Save interaction</button><button class="btn secondary" id="cancelLog" type="button">Cancel</button></form><div id="activityTable" class="table-wrap"></div>
+      </section>
+    </section>
+  </main>
+  <dialog id="detailDialog"><div class="section-head"><h2>Enquiry details</h2><button class="btn secondary" id="closeDetail">Close</button></div><div id="detailContent"></div><div class="section-head section"><button class="btn" id="createQuoteBtn">Create quote</button><button class="btn secondary" id="createProjectBtn">Create project</button></div></dialog>
+  <dialog id="quoteDialog"><form id="quoteForm"><div class="section-head"><h2>Prepare quotation</h2><button type="button" class="btn secondary" data-close="quoteDialog">Close</button></div><div class="field"><label for="qAmount">Amount (NGN) *</label><input id="qAmount" type="number" min="0" step="0.01" required></div><div class="field"><label for="qScope">Scope and deliverables *</label><textarea id="qScope" required maxlength="3000"></textarea></div><div class="field"><label for="qTerms">Terms / revision details</label><textarea id="qTerms" maxlength="2000"></textarea></div><div class="field"><label for="qValid">Valid until</label><input id="qValid" type="date"></div><button class="btn" type="submit">Save draft quote</button></form></dialog>
+  <dialog id="projectDialog"><form id="projectForm"><div class="section-head"><h2>Create project record</h2><button type="button" class="btn secondary" data-close="projectDialog">Close</button></div><div class="field"><label for="pName">Project name *</label><input id="pName" required maxlength="160"></div><div class="field"><label for="pAmount">Agreed amount (NGN)</label><input id="pAmount" type="number" min="0" step="0.01"></div><div class="field"><label for="pStart">Start date</label><input id="pStart" type="date"></div><div class="field"><label for="pDue">Due date</label><input id="pDue" type="date"></div><button class="btn" type="submit">Create project</button></form></dialog>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>
