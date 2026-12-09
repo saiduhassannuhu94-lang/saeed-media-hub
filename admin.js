@@ -21,6 +21,8 @@
     await initialise(data.user);
   });
 
+  $("refreshBtn").addEventListener("click", async () => { $("refreshBtn").disabled = true; await refreshAll(); $("refreshBtn").disabled = false; });
+
   $("logoutBtn").addEventListener("click", async () => {
     await db.auth.signOut(); state.user = null; state.profile = null;
     show("appPanel",false); show("authPanel",true); setStatus("authStatus","You have signed out.");
@@ -66,7 +68,7 @@
     const term = $("enquirySearch").value.trim().toLowerCase(), filter = $("statusFilter").value;
     const rows = state.enquiries.filter(e => (!filter || e.status === filter) && [e.customer_name,e.phone,e.service,e.business_name].join(" ").toLowerCase().includes(term));
     if (!rows.length) { $("enquiriesTable").innerHTML = '<div class="empty">No matching enquiries yet. Add a real customer request to begin.</div>'; return; }
-    $("enquiriesTable").innerHTML = '<table><thead><tr><th>Customer</th><th>Service</th><th>Received</th><th>Status</th><th>Manage</th></tr></thead><tbody>' + rows.map(e => '<tr><td><strong>'+esc(e.customer_name)+'</strong><br><span class="muted">'+esc(e.phone)+'</span></td><td>'+esc(e.service)+'</td><td>'+fmtDate(e.created_at)+'</td><td><span class="pill">'+esc(statusLabels[e.status]||e.status)+'</span></td><td><div class="row-actions"><select aria-label="Change status for '+esc(e.customer_name)+'" data-enquiry-status="'+e.id+'">'+Object.entries(statusLabels).map(([v,l])=>'<option value="'+v+'" '+(e.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select><button class="btn secondary" data-open-enquiry="'+e.id+'">Details</button></div></td></tr>').join("")+'</tbody></table>';
+    $("enquiriesTable").innerHTML = '<table><thead><tr><th>Customer</th><th>Service</th><th>Source</th><th>Received</th><th>Status</th><th>Manage</th></tr></thead><tbody>' + rows.map(e => '<tr><td><strong>'+esc(e.customer_name)+'</strong><br><span class="muted">'+esc(e.phone)+'</span></td><td>'+esc(e.service)+'</td><td><span class="pill">'+esc(e.source==="website"?"Website":"Manual")+'</span></td><td>'+fmtDate(e.created_at)+'</td><td><span class="pill">'+esc(statusLabels[e.status]||e.status)+'</span></td><td><div class="row-actions"><select aria-label="Change status for '+esc(e.customer_name)+'" data-enquiry-status="'+e.id+'">'+Object.entries(statusLabels).map(([v,l])=>'<option value="'+v+'" '+(e.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select><button class="btn secondary" data-open-enquiry="'+e.id+'">Details</button></div></td></tr>').join("")+'</tbody></table>';
   }
 
   function renderProjects() {
