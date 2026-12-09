@@ -27,6 +27,14 @@
     .hint { margin:8px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
     button { width:100%; min-height:52px; margin-top:22px; border:0; border-radius:12px; background:var(--green); color:#031326; font-size:16px; font-weight:800; cursor:pointer; }
     button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+    .review { margin-top:22px; padding:17px; border:1px solid rgba(244,193,93,.28); border-radius:13px; background:rgba(244,193,93,.06); }
+    .review h2 { margin:0 0 8px; font-size:16px; }
+    .review p { margin:0; color:var(--muted); font-size:13px; line-height:1.55; }
+    .review strong { color:#fff; }
+    .next-steps { margin:20px 0 0; padding:16px; border-radius:12px; background:rgba(0,230,118,.06); }
+    .next-steps h2 { margin:0 0 9px; font-size:15px; }
+    .next-steps ol { margin:0; padding-left:20px; color:var(--muted); font-size:13px; line-height:1.7; }
+    .next-steps li { padding-left:3px; }
     .notice { margin-top:16px; padding:13px; border-radius:11px; background:rgba(0,230,118,.08); color:#d7f8e7; font-size:13px; line-height:1.55; }
     footer { margin:20px 0 0; text-align:center; color:var(--muted); font-size:12px; }
     @media(max-width:520px) { .grid { grid-template-columns:1fr; gap:0; } }
@@ -37,7 +45,7 @@
     <div class="top"><div class="brand">Saeed Media Hub</div><a class="back" href="index.html">← Back to website</a></div>
     <section class="card">
       <h1>Tell us about your project</h1>
-      <p class="intro">Complete this short brief. We will prepare a WhatsApp message so you can review it and send it to our team. A quotation and timeline will be confirmed before production starts.</p>
+      <p class="intro">Tell us what you need, who it is for and what result you want. Your answers will be organised into a project request for WhatsApp. No payment is requested at this stage.</p>
       <form id="orderForm">
         <label for="customerName">Your name</label>
         <input id="customerName" name="customerName" autocomplete="name" required maxlength="80" placeholder="Enter your name">
@@ -93,6 +101,19 @@
           </div>
         </div>
         <p class="hint">Please do not enter passwords, bank details or sensitive personal information here.</p>
+        <section class="review" aria-live="polite" aria-atomic="true">
+          <h2>Your request at a glance</h2>
+          <p id="briefPreview">Choose a service and describe your project to build your request summary.</p>
+        </section>
+        <section class="next-steps" aria-label="What happens after you send your request">
+          <h2>What happens next</h2>
+          <ol>
+            <li>Review the prepared message in WhatsApp and choose Send.</li>
+            <li>We discuss any missing details and confirm the exact deliverables.</li>
+            <li>You receive the price, timeline, revision terms and payment arrangement for approval.</li>
+            <li>Work begins only after you approve the terms and the agreed starting payment, if any.</li>
+          </ol>
+        </section>
         <button type="submit">Review &amp; Continue to WhatsApp</button>
       </form>
       <div class="notice">This form does not store your details on the website. It prepares a message for WhatsApp. Review the message and choose Send in WhatsApp yourself.</div>
@@ -117,6 +138,27 @@
       "bundle-social-growth": "Social Growth Bundle"
     };
     if (preset && presets[preset]) serviceSelect.value = presets[preset];
+    const preview = document.getElementById("briefPreview");
+    const previewFields = ["customerName","customerType","service","brandName","projectBrief","deliverables","deadline","budget"];
+    function updateBriefPreview() {
+      if (!preview) return;
+      const read = id => document.getElementById(id).value.trim();
+      const name = read("customerName") || "Name not added";
+      const service = read("service") || "Service not selected";
+      const project = read("projectBrief") || "Project description not added yet";
+      const brand = read("brandName") || "No business/project name";
+      const deadline = read("deadline") || "Flexible / not specified";
+      const budget = read("budget") || "To be discussed";
+      preview.textContent = name + " • " + service + " • " + brand + " • Deadline: " + deadline + " • Budget: " + budget + " • Brief: " + project;
+    }
+    previewFields.forEach(id => {
+      const field = document.getElementById(id);
+      if (field) {
+        field.addEventListener("input", updateBriefPreview);
+        field.addEventListener("change", updateBriefPreview);
+      }
+    });
+    updateBriefPreview();
     const deadlineInput = document.getElementById("deadline");
     const today = new Date();
     const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
