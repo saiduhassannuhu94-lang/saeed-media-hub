@@ -1,0 +1,181 @@
+(() => {
+  const SUPABASE_URL = "https://xzdpeejdgeiqgptvchlh.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_wdLpGiUR0qw6v5KcJg1eWA_rvBHmHjF";
+  const { createClient } = window.supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = id => document.getElementById(id);
+  const state = { user:null, profile:null, enquiries:[], projects:[], quotes:[], logs:[], currentEnquiry:null };
+  const statusLabels = {new:"New",reviewing:"Reviewing",quoted:"Quoted",approved:"Approved",in_progress:"In progress",completed:"Completed",declined:"Declined",archived:"Archived"};
+  const projectLabels = {not_started:"Not started",in_progress:"In progress",waiting_for_customer:"Waiting for customer",review:"Review",completed:"Completed",cancelled:"Cancelled"};
+  const quoteLabels = {draft:"Draft",sent:"Sent",accepted:"Accepted",rejected:"Rejected",expired:"Expired"};
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmtDate = value => value ? new Date(value).toLocaleDateString() : "Not set";
+  const money = value => value == null ? "Not set" : new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(value));
+  const setStatus = (id, message) => { $(id).textContent = message || ""; };
+  const show = (id, visible) => $(id).classList.toggle("hidden", !visible);
+
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault(); setStatus("authStatus","Signing in…");
+    const { data, error } = await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+    if (error) { setStatus("authStatus",error.message); return; }
+    await initialise(data.user);
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    await db.auth.signOut(); state.user = null; state.profile = null;
+    show("appPanel",false); show("authPanel",true); setStatus("authStatus","You have signed out.");
+  });
+
+  async function initialise(user) {
+    state.user = user;
+    const { data:profile, error } = await db.from("staff_profiles").select("full_name,role,is_active").eq("user_id",user.id).maybeSingle();
+    if (error || !profile || !profile.is_active) {
+      await db.auth.signOut();
+      setStatus("authStatus","This account is not authorised for staff access. Ask the owner to add it to the staff allow-list. No business records were opened.");
+      return;
+    }
+    state.profile = profile;
+    $("welcome").textContent = "Signed in as " + profile.full_name + " · " + profile.role;
+    show("authPanel",false); show("appPanel",true);
+    await refreshAll();
+  }
+
+  async function refreshAll() {
+    setStatus("appStatus","Loading business records…");
+    const results = await Promise.all([
+      db.from("customer_enquiries").select("*").order("created_at",{ascending:false}),
+      db.from("projects").select("*").order("created_at",{ascending:false}),
+      db.from("quotes").select("*").order("created_at",{ascending:false}),
+      db.from("communication_logs").select("*").order("created_at",{ascending:false})
+    ]);
+    const failed = results.find(result => result.error);
+    if (failed) { setStatus("appStatus","Could not load records: " + failed.error.message); return; }
+    [state.enquiries,state.projects,state.quotes,state.logs] = results.map(result => result.data || []);
+    renderAll(); setStatus("appStatus","");
+  }
+
+  function renderAll() {
+    $("statTotal").textContent = state.enquiries.length;
+    $("statReview").textContent = state.enquiries.filter(e => ["new","reviewing"].includes(e.status)).length;
+    $("statProjects").textContent = state.projects.filter(p => ["not_started","in_progress","waiting_for_customer","review"].includes(p.status)).length;
+    $("statQuotes").textContent = state.quotes.filter(q => ["draft","sent"].includes(q.status)).length;
+    renderEnquiries(); renderProjects(); renderQuotes(); renderLogs(); populateLogEnquiries();
+  }
+
+  function renderEnquiries() {
+    const term = $("enquirySearch").value.trim().toLowerCase(), filter = $("statusFilter").value;
+    const rows = state.enquiries.filter(e => (!filter || e.status === filter) && [e.customer_name,e.phone,e.service,e.business_name].join(" ").toLowerCase().includes(term));
+    if (!rows.length) { $("enquiriesTable").innerHTML = '<div class="empty">No matching enquiries yet. Add a real customer request to begin.</div>'; return; }
+    $("enquiriesTable").innerHTML = '<table><thead><tr><th>Customer</th><th>Service</th><th>Received</th><th>Status</th><th>Manage</th></tr></thead><tbody>' + rows.map(e => '<tr><td><strong>'+esc(e.customer_name)+'</strong><br><span class="muted">'+esc(e.phone)+'</span></td><td>'+esc(e.service)+'</td><td>'+fmtDate(e.created_at)+'</td><td><span class="pill">'+esc(statusLabels[e.status]||e.status)+'</span></td><td><div class="row-actions"><select aria-label="Change status for '+esc(e.customer_name)+'" data-enquiry-status="'+e.id+'">'+Object.entries(statusLabels).map(([v,l])=>'<option value="'+v+'" '+(e.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select><button class="btn secondary" data-open-enquiry="'+e.id+'">Details</button></div></td></tr>').join("")+'</tbody></table>';
+  }
+
+  function renderProjects() {
+    if (!state.projects.length) { $("projectsTable").innerHTML = '<div class="empty">No project records yet. Create a project after a customer approves the scope.</div>'; return; }
+    $("projectsTable").innerHTML = '<table><thead><tr><th>Project</th><th>Enquiry</th><th>Agreed amount</th><th>Due date</th><th>Status</th></tr></thead><tbody>'+state.projects.map(p=>{const e=state.enquiries.find(x=>x.id===p.enquiry_id);return '<tr><td><strong>'+esc(p.project_name)+'</strong></td><td>'+esc(e?.customer_name||"Customer record")+'</td><td>'+money(p.agreed_amount)+'</td><td>'+fmtDate(p.due_date)+'</td><td><select data-project-status="'+p.id+'">'+Object.entries(projectLabels).map(([v,l])=>'<option value="'+v+'" '+(p.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select></td></tr>';}).join("")+'</tbody></table>';
+  }
+
+  function renderQuotes() {
+    if (!state.quotes.length) { $("quotesTable").innerHTML = '<div class="empty">No quotations have been recorded. Draft quotes will appear here.</div>'; return; }
+    $("quotesTable").innerHTML = '<table><thead><tr><th>Customer</th><th>Amount</th><th>Scope</th><th>Valid until</th><th>Status</th></tr></thead><tbody>'+state.quotes.map(q=>{const e=state.enquiries.find(x=>x.id===q.enquiry_id);return '<tr><td>'+esc(e?.customer_name||"Customer record")+'</td><td><strong>'+money(q.amount)+'</strong></td><td>'+esc(q.scope.slice(0,100))+'</td><td>'+fmtDate(q.valid_until)+'</td><td><select data-quote-status="'+q.id+'">'+Object.entries(quoteLabels).map(([v,l])=>'<option value="'+v+'" '+(q.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select></td></tr>';}).join("")+'</tbody></table>';
+  }
+
+  function renderLogs() {
+    if (!state.logs.length) { $("activityTable").innerHTML = '<div class="empty">No communication entries yet. Log each meaningful customer contact and next follow-up.</div>'; return; }
+    $("activityTable").innerHTML = '<table><thead><tr><th>Date</th><th>Customer</th><th>Channel</th><th>Direction</th><th>Summary</th><th>Follow-up</th></tr></thead><tbody>'+state.logs.map(log=>{const e=state.enquiries.find(x=>x.id===log.enquiry_id);return '<tr><td>'+fmtDate(log.created_at)+'</td><td>'+esc(e?.customer_name||"Customer record")+'</td><td>'+esc(log.channel)+'</td><td>'+esc(log.direction)+'</td><td>'+esc(log.summary)+'</td><td>'+fmtDate(log.follow_up_at)+'</td></tr>';}).join("")+'</tbody></table>';
+  }
+
+  function populateLogEnquiries() {
+    $("logEnquiry").innerHTML = '<option value="">Choose an enquiry</option>'+state.enquiries.map(e=>'<option value="'+e.id+'">'+esc(e.customer_name)+' · '+esc(e.service)+'</option>').join("");
+  }
+
+  $("enquirySearch").addEventListener("input",renderEnquiries);
+  $("statusFilter").addEventListener("change",renderEnquiries);
+  $("enquiriesTable").addEventListener("click",event=>{
+    const btn=event.target.closest("[data-open-enquiry]"); if(!btn)return;
+    state.currentEnquiry=state.enquiries.find(e=>e.id===btn.dataset.openEnquiry); if(!state.currentEnquiry)return;
+    const e=state.currentEnquiry;
+    $("detailContent").innerHTML='<dl class="detail-list">'+[
+      ["Customer",e.customer_name],["Phone",e.phone],["Email",e.email],["Business",e.business_name],["Service",e.service],["Status",statusLabels[e.status]],["Project brief",e.project_brief],["Deliverables",e.deliverables],["Audience",e.target_audience],["Goal",e.project_goal],["Usage",e.usage],["Deadline",fmtDate(e.deadline)],["Budget",e.budget_range],["Reference",e.reference_url],["Received",new Date(e.created_at).toLocaleString()]
+    ].map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v||"Not supplied")+'</dd>').join("")+'</dl>';
+    $("detailDialog").showModal();
+  });
+
+  $("enquiriesTable").addEventListener("change",async event=>{
+    const id=event.target.dataset.enquiryStatus;if(!id)return;
+    const {error}=await db.from("customer_enquiries").update({status:event.target.value}).eq("id",id);
+    if(error){setStatus("appStatus","Status update failed: "+error.message);await refreshAll();return;}
+    await refreshAll();setStatus("appStatus","Enquiry status updated.");
+  });
+  $("projectsTable").addEventListener("change",async event=>{
+    const id=event.target.dataset.projectStatus;if(!id)return;
+    const payload={status:event.target.value,completed_at:event.target.value==="completed"?new Date().toISOString():null};
+    const {error}=await db.from("projects").update(payload).eq("id",id);
+    if(error){setStatus("appStatus","Project update failed: "+error.message);await refreshAll();return;}
+    await refreshAll();setStatus("appStatus","Project status updated.");
+  });
+  $("quotesTable").addEventListener("change",async event=>{
+    const id=event.target.dataset.quoteStatus;if(!id)return;
+    const {error}=await db.from("quotes").update({status:event.target.value}).eq("id",id);
+    if(error){setStatus("appStatus","Quote update failed: "+error.message);await refreshAll();return;}
+    await refreshAll();setStatus("appStatus","Quote status updated.");
+  });
+
+  $("showEnquiryForm").addEventListener("click",()=>show("enquiryForm",true));
+  $("cancelEnquiry").addEventListener("click",()=>{$("enquiryForm").reset();show("enquiryForm",false);});
+  $("enquiryForm").addEventListener("submit",async event=>{
+    event.preventDefault();setStatus("appStatus","Saving enquiry…");
+    const value=id=>$(id).value.trim();
+    const record={customer_name:value("eName"),phone:value("ePhone"),email:value("eEmail")||null,business_name:value("eBusiness")||null,service:value("eService"),deadline:value("eDeadline")||null,project_brief:value("eBrief"),budget_range:value("eBudget")||null,target_audience:value("eAudience")||null,source:"manual",created_by:state.user.id};
+    const {error}=await db.from("customer_enquiries").insert(record);
+    if(error){setStatus("appStatus","Could not save enquiry: "+error.message);return;}
+    $("enquiryForm").reset();show("enquiryForm",false);await refreshAll();setStatus("appStatus","Enquiry saved.");
+  });
+
+  $("closeDetail").addEventListener("click",()=>$("detailDialog").close());
+  $("createQuoteBtn").addEventListener("click",()=>{
+    if(!state.currentEnquiry)return;
+    $("qScope").value=state.currentEnquiry.deliverables||state.currentEnquiry.project_brief;
+    $("quoteDialog").showModal();
+  });
+  $("quoteForm").addEventListener("submit",async event=>{
+    event.preventDefault();const e=state.currentEnquiry;if(!e)return;
+    setStatus("appStatus","Saving quotation…");
+    const record={enquiry_id:e.id,amount:Number($("qAmount").value),scope:$("qScope").value.trim(),terms:$("qTerms").value.trim()||null,valid_until:$("qValid").value||null,created_by:state.user.id};
+    const {error}=await db.from("quotes").insert(record);
+    if(error){setStatus("appStatus","Could not save quote: "+error.message);return;}
+    await db.from("customer_enquiries").update({status:"quoted"}).eq("id",e.id);
+    $("quoteDialog").close();$("quoteForm").reset();$("detailDialog").close();await refreshAll();setStatus("appStatus","Draft quotation saved. It has not been sent to the customer.");
+  });
+
+  $("createProjectBtn").addEventListener("click",()=>{
+    if(!state.currentEnquiry)return;
+    $("pName").value=state.currentEnquiry.business_name||state.currentEnquiry.service+" project";
+    $("projectDialog").showModal();
+  });
+  $("projectForm").addEventListener("submit",async event=>{
+    event.preventDefault();const e=state.currentEnquiry;if(!e)return;
+    setStatus("appStatus","Creating project record…");
+    const record={enquiry_id:e.id,project_name:$("pName").value.trim(),agreed_amount:$("pAmount").value?Number($("pAmount").value):null,start_date:$("pStart").value||null,due_date:$("pDue").value||null,created_by:state.user.id};
+    const {error}=await db.from("projects").insert(record);
+    if(error){setStatus("appStatus","Could not create project: "+error.message);return;}
+    $("projectDialog").close();$("projectForm").reset();$("detailDialog").close();await refreshAll();setStatus("appStatus","Project record created.");
+  });
+
+  $("showLogForm").addEventListener("click",()=>show("logForm",true));
+  $("cancelLog").addEventListener("click",()=>{ $("logForm").reset();show("logForm",false); });
+  $("logForm").addEventListener("submit",async event=>{
+    event.preventDefault();setStatus("appStatus","Saving communication entry…");
+    const record={enquiry_id:$("logEnquiry").value,channel:$("logChannel").value,direction:$("logDirection").value,summary:$("logSummary").value.trim(),follow_up_at:$("logFollowUp").value?new Date($("logFollowUp").value).toISOString():null,logged_by:state.user.id};
+    const {error}=await db.from("communication_logs").insert(record);
+    if(error){setStatus("appStatus","Could not save interaction: "+error.message);return;}
+    $("logForm").reset();show("logForm",false);await refreshAll();setStatus("appStatus","Communication entry saved.");
+  });
+
+  document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>{
+    document.querySelectorAll("[data-tab]").forEach(tab=>tab.classList.toggle("active",tab===button));
+    ["enquiries","projects","quotes","activity"].forEach(name=>show("view-"+name,name===button.dataset.tab));
+  }));
+  document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$(button.dataset.close).close()));
+
+  db.auth.getSession().then(({data})=>{if(data.session)initialise(data.session.user);});
+})();
