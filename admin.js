@@ -96,6 +96,14 @@
 
   $("enquirySearch").addEventListener("input",renderEnquiries);
   $("statusFilter").addEventListener("change",renderEnquiries);
+  $("followUpQueue").addEventListener("click",async event=>{
+    const button=event.target.closest("[data-complete-followup]"); if(!button)return;
+    button.disabled=true;
+    const {error}=await db.from("communication_logs").update({follow_up_completed_at:new Date().toISOString()}).eq("id",button.dataset.completeFollowup);
+    if(error){setStatus("appStatus","Could not complete follow-up: "+error.message);button.disabled=false;return;}
+    await refreshAll();setStatus("appStatus","Follow-up marked complete.");
+  });
+
   $("enquiriesTable").addEventListener("click",event=>{
     const btn=event.target.closest("[data-open-enquiry]"); if(!btn)return;
     state.currentEnquiry=state.enquiries.find(e=>e.id===btn.dataset.openEnquiry); if(!state.currentEnquiry)return;
