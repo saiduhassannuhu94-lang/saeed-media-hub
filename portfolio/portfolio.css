@@ -19,3 +19,9 @@
 .overview-samples img{width:100%;height:112px;object-fit:cover;aspect-ratio:auto}
 .overview-samples figcaption{padding:6px 8px;color:var(--muted);font-size:10px;line-height:1.4}
 @media(max-width:520px){.overview-samples img{height:130px}}
+
+
+/* Photographic portfolio presentation */
+.overview-samples{display:none!important}
+.visual img{aspect-ratio:16/10;object-fit:cover}
+.card>img{aspect-ratio:16/10;object-fit:cover}
