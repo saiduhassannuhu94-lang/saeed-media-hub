@@ -61,6 +61,7 @@
     $("statReview").textContent = state.enquiries.filter(e => ["new","reviewing"].includes(e.status)).length;
     $("statProjects").textContent = state.projects.filter(p => ["not_started","in_progress","waiting_for_customer","review"].includes(p.status)).length;
     $("statQuotes").textContent = state.quotes.filter(q => ["draft","sent"].includes(q.status)).length;
+    $("statFollowUps").textContent = state.logs.filter(log => log.follow_up_at && !log.follow_up_completed_at && new Date(log.follow_up_at) <= new Date()).length;
     renderEnquiries(); renderProjects(); renderQuotes(); renderLogs(); populateLogEnquiries();
   }
 
@@ -82,6 +83,9 @@
   }
 
   function renderLogs() {
+    const openFollowUps = state.logs.filter(log => log.follow_up_at && !log.follow_up_completed_at).sort((a,b)=>new Date(a.follow_up_at)-new Date(b.follow_up_at));
+    if (!openFollowUps.length) $("followUpQueue").innerHTML = '<div class="empty">No open follow-ups. Add a reminder when you log your next customer interaction.</div>';
+    else $("followUpQueue").innerHTML = '<table><thead><tr><th>Customer</th><th>Due</th><th>Latest note</th><th>Action</th></tr></thead><tbody>'+openFollowUps.map(log=>{const e=state.enquiries.find(x=>x.id===log.enquiry_id);const due=new Date(log.follow_up_at);const overdue=due<=new Date();return '<tr><td><strong>'+esc(e?.customer_name||"Customer record")+'</strong><br><span class="muted">'+esc(e?.phone||"")+'</span></td><td><span class="pill">'+(overdue?'Due / overdue':'Upcoming')+'</span><br>'+due.toLocaleString()+'</td><td>'+esc(log.summary)+'</td><td><button class="btn secondary" data-complete-followup="'+log.id+'">Mark complete</button></td></tr>';}).join("")+'</tbody></table>';
     if (!state.logs.length) { $("activityTable").innerHTML = '<div class="empty">No communication entries yet. Log each meaningful customer contact and next follow-up.</div>'; return; }
     $("activityTable").innerHTML = '<table><thead><tr><th>Date</th><th>Customer</th><th>Channel</th><th>Direction</th><th>Summary</th><th>Follow-up</th></tr></thead><tbody>'+state.logs.map(log=>{const e=state.enquiries.find(x=>x.id===log.enquiry_id);return '<tr><td>'+fmtDate(log.created_at)+'</td><td>'+esc(e?.customer_name||"Customer record")+'</td><td>'+esc(log.channel)+'</td><td>'+esc(log.direction)+'</td><td>'+esc(log.summary)+'</td><td>'+fmtDate(log.follow_up_at)+'</td></tr>';}).join("")+'</tbody></table>';
   }
