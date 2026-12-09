@@ -97,6 +97,8 @@
     $("detailContent").innerHTML='<dl class="detail-list">'+[
       ["Customer",e.customer_name],["Phone",e.phone],["Email",e.email],["Business",e.business_name],["Service",e.service],["Status",statusLabels[e.status]],["Project brief",e.project_brief],["Deliverables",e.deliverables],["Audience",e.target_audience],["Goal",e.project_goal],["Usage",e.usage],["Deadline",fmtDate(e.deadline)],["Budget",e.budget_range],["Reference",e.reference_url],["Received",new Date(e.created_at).toLocaleString()]
     ].map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v||"Not supplied")+'</dd>').join("")+'</dl>';
+    $("createProjectBtn").disabled = e.status !== "approved";
+    $("createProjectBtn").title = e.status === "approved" ? "Create an approved project" : "Mark this enquiry approved after customer acceptance before creating a project";
     $("detailDialog").showModal();
   });
 
@@ -115,9 +117,15 @@
   });
   $("quotesTable").addEventListener("change",async event=>{
     const id=event.target.dataset.quoteStatus;if(!id)return;
+    const quote = state.quotes.find(item => item.id === id);
     const {error}=await db.from("quotes").update({status:event.target.value}).eq("id",id);
     if(error){setStatus("appStatus","Quote update failed: "+error.message);await refreshAll();return;}
-    await refreshAll();setStatus("appStatus","Quote status updated.");
+    if (quote && ["accepted","rejected"].includes(event.target.value)) {
+      const enquiryStatus = event.target.value === "accepted" ? "approved" : "declined";
+      const updateResult = await db.from("customer_enquiries").update({status:enquiryStatus}).eq("id",quote.enquiry_id);
+      if (updateResult.error) { setStatus("appStatus","Quote saved, but enquiry status needs a manual update: "+updateResult.error.message); await refreshAll(); return; }
+    }
+    await refreshAll();setStatus("appStatus","Quote status updated. Accepted quotes move the enquiry to approved.");
   });
 
   $("showEnquiryForm").addEventListener("click",()=>show("enquiryForm",true));
@@ -149,13 +157,20 @@
 
   $("createProjectBtn").addEventListener("click",()=>{
     if(!state.currentEnquiry)return;
+    if (state.currentEnquiry.status !== "approved") {
+      setStatus("appStatus","A project can only be created after the customer accepts the quote and the enquiry is marked approved.");
+      return;
+    }
+    const acceptedQuote = state.quotes.find(q => q.enquiry_id === state.currentEnquiry.id && q.status === "accepted");
     $("pName").value=state.currentEnquiry.business_name||state.currentEnquiry.service+" project";
+    $("pAmount").value=acceptedQuote ? acceptedQuote.amount : "";
     $("projectDialog").showModal();
   });
   $("projectForm").addEventListener("submit",async event=>{
     event.preventDefault();const e=state.currentEnquiry;if(!e)return;
     setStatus("appStatus","Creating project record…");
-    const record={enquiry_id:e.id,project_name:$("pName").value.trim(),agreed_amount:$("pAmount").value?Number($("pAmount").value):null,start_date:$("pStart").value||null,due_date:$("pDue").value||null,created_by:state.user.id};
+    const acceptedQuote = state.quotes.find(q => q.enquiry_id === e.id && q.status === "accepted");
+    const record={enquiry_id:e.id,quote_id:acceptedQuote?.id||null,project_name:$("pName").value.trim(),agreed_amount:$("pAmount").value?Number($("pAmount").value):null,start_date:$("pStart").value||null,due_date:$("pDue").value||null,created_by:state.user.id};
     const {error}=await db.from("projects").insert(record);
     if(error){setStatus("appStatus","Could not create project: "+error.message);return;}
     $("projectDialog").close();$("projectForm").reset();$("detailDialog").close();await refreshAll();setStatus("appStatus","Project record created.");
