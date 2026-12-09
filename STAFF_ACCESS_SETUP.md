@@ -38,6 +38,6 @@ Open `https://saeed-media-hub.vercel.app/admin.html` after the feature branch is
 - Never expose a Supabase secret/service-role key in `admin.js`, HTML, or any other browser file.
 - All five business tables have Row Level Security enabled. Only authenticated users with an active row in `staff_profiles` can access business records.
 - A login without an active staff profile is rejected by the page and receives no business-data access.
-- The current customer order form still prepares a WhatsApp message only. It does not automatically create an enquiry in the database. Staff must record an enquiry in the private dashboard until a separate, abuse-protected intake endpoint is designed and implemented.
+- The public customer order form now saves a new enquiry through the protected `submit-customer-enquiry` Edge Function before opening WhatsApp. The customer receives a reference code. Staff can still add enquiries manually when a request arrives by phone or another channel.
 - Quotes are saved as drafts. The dashboard does not send quotes, collect payments, or claim that a customer accepted an offer.
 - Do not enter bank credentials, passwords, identity documents, or other unnecessary sensitive data into customer notes.
