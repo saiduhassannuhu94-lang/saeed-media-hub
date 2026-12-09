@@ -1034,10 +1034,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const showcaseNext = document.getElementById("showcase-next");
     const showcasePanel = document.querySelector(".hero-dashboard");
 
-    if (showcaseSlides.length && showcaseDots.length) {
+    if (showcaseSlides.length) {
         let activeShowcase = 0;
         let showcaseTimer = null;
-        const reduceShowcaseMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let pointerIsOverPanel = false;
+        let keyboardFocusIsInside = false;
+        const reduceShowcaseMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
         function showShowcase(index) {
             activeShowcase = (index + showcaseSlides.length) % showcaseSlides.length;
@@ -1051,42 +1053,76 @@ document.addEventListener("DOMContentLoaded", () => {
                 dot.classList.toggle("active", active);
                 dot.setAttribute("aria-pressed", String(active));
             });
-            if (showcaseCount) showcaseCount.textContent = String(activeShowcase + 1).padStart(2, "0") + " / " + String(showcaseSlides.length).padStart(2, "0");
+            if (showcaseCount) {
+                showcaseCount.textContent =
+                    String(activeShowcase + 1).padStart(2, "0") + " / " +
+                    String(showcaseSlides.length).padStart(2, "0");
+            }
         }
 
         function stopShowcaseTimer() {
-            if (showcaseTimer) window.clearInterval(showcaseTimer);
+            if (showcaseTimer !== null) window.clearInterval(showcaseTimer);
             showcaseTimer = null;
         }
 
         function startShowcaseTimer() {
             stopShowcaseTimer();
-            if (reduceShowcaseMotion || document.hidden) return;
-            showcaseTimer = window.setInterval(() => showShowcase(activeShowcase + 1), 5200);
+            if (document.hidden || pointerIsOverPanel || keyboardFocusIsInside) return;
+            if (reduceShowcaseMotion.matches) return;
+            showcaseTimer = window.setInterval(() => {
+                showShowcase(activeShowcase + 1);
+            }, 4800);
         }
 
-        showcaseDots.forEach((dot) => dot.addEventListener("click", () => {
-            showShowcase(Number(dot.getAttribute("data-showcase-go")));
+        function chooseShowcase(index) {
+            showShowcase(index);
             startShowcaseTimer();
-        }));
-        if (showcasePrev) showcasePrev.addEventListener("click", () => {
-            showShowcase(activeShowcase - 1);
-            startShowcaseTimer();
-        });
-        if (showcaseNext) showcaseNext.addEventListener("click", () => {
-            showShowcase(activeShowcase + 1);
-            startShowcaseTimer();
-        });
-        if (showcasePanel) {
-            showcasePanel.addEventListener("mouseenter", stopShowcaseTimer);
-            showcasePanel.addEventListener("mouseleave", startShowcaseTimer);
-            showcasePanel.addEventListener("focusin", stopShowcaseTimer);
-            showcasePanel.addEventListener("focusout", startShowcaseTimer);
         }
+
+        showcaseDots.forEach((dot) => {
+            dot.addEventListener("click", () => {
+                chooseShowcase(Number(dot.getAttribute("data-showcase-go")));
+            });
+        });
+
+        if (showcasePrev) {
+            showcasePrev.addEventListener("click", () => chooseShowcase(activeShowcase - 1));
+        }
+        if (showcaseNext) {
+            showcaseNext.addEventListener("click", () => chooseShowcase(activeShowcase + 1));
+        }
+
+        if (showcasePanel) {
+            showcasePanel.addEventListener("pointerenter", (event) => {
+                if (event.pointerType !== "mouse") return;
+                pointerIsOverPanel = true;
+                stopShowcaseTimer();
+            });
+            showcasePanel.addEventListener("pointerleave", (event) => {
+                if (event.pointerType !== "mouse") return;
+                pointerIsOverPanel = false;
+                startShowcaseTimer();
+            });
+            showcasePanel.addEventListener("focusin", () => {
+                keyboardFocusIsInside = true;
+                stopShowcaseTimer();
+            });
+            showcasePanel.addEventListener("focusout", (event) => {
+                if (showcasePanel.contains(event.relatedTarget)) return;
+                keyboardFocusIsInside = false;
+                startShowcaseTimer();
+            });
+        }
+
         document.addEventListener("visibilitychange", () => {
             if (document.hidden) stopShowcaseTimer();
             else startShowcaseTimer();
         });
+
+        if (typeof reduceShowcaseMotion.addEventListener === "function") {
+            reduceShowcaseMotion.addEventListener("change", startShowcaseTimer);
+        }
+
         showShowcase(0);
         startShowcaseTimer();
     }
