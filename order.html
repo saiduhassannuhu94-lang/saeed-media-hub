@@ -78,6 +78,32 @@
         <input id="brandName" name="brandName" maxlength="100" placeholder="Name of your brand, event or project">
         <label for="projectBrief">What do you need?</label>
         <textarea id="projectBrief" name="projectBrief" required maxlength="1200" placeholder="Describe the design or video, what it is for, and any important text or ideas."></textarea>
+        <div class="grid">
+          <div>
+            <label for="targetAudience">Who is this project for? (optional)</label>
+            <input id="targetAudience" name="targetAudience" maxlength="160" placeholder="e.g. students, local customers, event guests">
+          </div>
+          <div>
+            <label for="projectGoal">Main goal</label>
+            <select id="projectGoal" name="projectGoal">
+              <option value="Promote a product or service">Promote a product or service</option>
+              <option value="Build brand awareness">Build brand awareness</option>
+              <option value="Announce an event or offer">Announce an event or offer</option>
+              <option value="Get enquiries or bookings">Get enquiries or bookings</option>
+              <option value="Present business information">Present business information</option>
+              <option value="Other / to be discussed">Other / to be discussed</option>
+            </select>
+          </div>
+        </div>
+        <label for="usage">Where will the work be used? (optional)</label>
+        <select id="usage" name="usage">
+          <option value="Instagram / Facebook">Instagram / Facebook</option>
+          <option value="WhatsApp">WhatsApp</option>
+          <option value="Website">Website</option>
+          <option value="Print / physical display">Print / physical display</option>
+          <option value="Multiple platforms">Multiple platforms</option>
+          <option value="Not decided">Not decided</option>
+        </select>
         <label for="deliverables">What should we deliver? (optional)</label>
         <input id="deliverables" name="deliverables" maxlength="240" placeholder="e.g. 2 flyers, 5 social posts, 1 edited reel">
         <div class="grid">
@@ -139,7 +165,7 @@
     };
     if (preset && presets[preset]) serviceSelect.value = presets[preset];
     const preview = document.getElementById("briefPreview");
-    const previewFields = ["customerName","customerType","service","brandName","projectBrief","deliverables","deadline","budget"];
+    const previewFields = ["customerName","customerType","service","brandName","projectBrief","targetAudience","projectGoal","usage","deliverables","deadline","budget"];
     function updateBriefPreview() {
       if (!preview) return;
       const read = id => document.getElementById(id).value.trim();
@@ -147,9 +173,12 @@
       const service = read("service") || "Service not selected";
       const project = read("projectBrief") || "Project description not added yet";
       const brand = read("brandName") || "No business/project name";
+      const audience = read("targetAudience") || "Audience not specified";
+      const goal = read("projectGoal");
+      const usage = read("usage");
       const deadline = read("deadline") || "Flexible / not specified";
       const budget = read("budget") || "To be discussed";
-      preview.textContent = name + " • " + service + " • " + brand + " • Deadline: " + deadline + " • Budget: " + budget + " • Brief: " + project;
+      preview.textContent = name + " • " + service + " • " + brand + " • Goal: " + goal + " • Audience: " + audience + " • Use: " + usage + " • Deadline: " + deadline + " • Budget: " + budget + " • Brief: " + project;
     }
     previewFields.forEach(id => {
       const field = document.getElementById(id);
@@ -175,6 +204,9 @@
         "Service: " + value("service"),
         "Business or project name: " + (value("brandName") || "Not provided"),
         "Project brief: " + value("projectBrief"),
+        "Main goal: " + value("projectGoal"),
+        "Target audience: " + (value("targetAudience") || "Not specified"),
+        "Intended use: " + value("usage"),
         "Deliverables requested: " + (value("deliverables") || "To be discussed"),
         "Preferred deadline: " + (value("deadline") || "Not specified"),
         "Approximate budget: " + (value("budget") || "Not specified"),
