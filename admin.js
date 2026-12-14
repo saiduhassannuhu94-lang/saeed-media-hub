@@ -244,7 +244,7 @@
   const isPasswordCallback = ["invite","recovery"].includes(callbackFlow);
 
   db.auth.onAuthStateChange((event, session) => {
-    if (event === "PASSWORD_RECOVERY" || isPasswordCallback) {
+    if (event === "PASSWORD_RECOVERY" || (event === "SIGNED_IN" && isPasswordCallback)) {
       show("authPanel",false); show("appPanel",false); show("passwordPanel",true);
       $("passwordHeading").textContent = callbackFlow === "invite" ? "Create your staff password" : "Reset your staff password";
       $("passwordHelp").textContent = "Choose a strong password of at least 10 characters. Your password is never shared with staff.";
