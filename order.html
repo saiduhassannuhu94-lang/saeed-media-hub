@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07142b">
   <meta name="description" content="Request a creative service quotation from Saeed Media Hub through WhatsApp.">
+  <meta name="robots" content="noindex,follow">
+  <link rel="canonical" href="https://saeed-media-hub.vercel.app/order.html">
   <title>Start an Order | Saeed Media Hub</title>
   <style>
     :root { color-scheme: dark; --bg:#07142b; --panel:#10213b; --green:#00e676; --muted:#aebed0; }
@@ -25,7 +27,17 @@
     .hint { margin:8px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
     button { width:100%; min-height:52px; margin-top:22px; border:0; border-radius:12px; background:var(--green); color:#031326; font-size:16px; font-weight:800; cursor:pointer; }
     button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+    .review { margin-top:22px; padding:17px; border:1px solid rgba(244,193,93,.28); border-radius:13px; background:rgba(244,193,93,.06); }
+    .review h2 { margin:0 0 8px; font-size:16px; }
+    .review p { margin:0; color:var(--muted); font-size:13px; line-height:1.55; }
+    .review strong { color:#fff; }
+    .next-steps { margin:20px 0 0; padding:16px; border-radius:12px; background:rgba(0,230,118,.06); }
+    .next-steps h2 { margin:0 0 9px; font-size:15px; }
+    .next-steps ol { margin:0; padding-left:20px; color:var(--muted); font-size:13px; line-height:1.7; }
+    .next-steps li { padding-left:3px; }
     .notice { margin-top:16px; padding:13px; border-radius:11px; background:rgba(0,230,118,.08); color:#d7f8e7; font-size:13px; line-height:1.55; }
+    .anti-spam { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
+    #submitStatus { min-height:20px; color:#f4c15d; }
     footer { margin:20px 0 0; text-align:center; color:var(--muted); font-size:12px; }
     @media(max-width:520px) { .grid { grid-template-columns:1fr; gap:0; } }
   </style>
@@ -35,7 +47,7 @@
     <div class="top"><div class="brand">Saeed Media Hub</div><a class="back" href="index.html">← Back to website</a></div>
     <section class="card">
       <h1>Tell us about your project</h1>
-      <p class="intro">Complete this short brief. We will prepare a WhatsApp message so you can review it and send it to our team. A quotation and timeline will be confirmed before production starts.</p>
+      <p class="intro">Tell us what you need, who it is for and what result you want. When you submit, your request is securely recorded for our team and then prepared for WhatsApp. No payment is requested at this stage.</p>
       <form id="orderForm">
         <label for="customerName">Your name</label>
         <input id="customerName" name="customerName" autocomplete="name" required maxlength="80" placeholder="Enter your name">
@@ -49,18 +61,63 @@
             </select>
           </div>
           <div>
-            <label for="service">Service needed</label>
+            <label for="service">Service or bundle needed</label>
             <select id="service" name="service" required>
               <option value="Flyer or poster design">Flyer or poster design</option>
               <option value="Social media design package">Social media design package</option>
-              <option value="Logo or brand design">Logo or brand design</option>
+              <option value="Logo or brand starter">Logo or brand starter</option>
               <option value="Short promotional video editing">Short promotional video editing</option>
+              <option value="Website or landing page">Website or landing page</option>
+              <option value="Website Care & Updates">Website Care & Updates</option>
+              <option value="Business Launch Bundle">Business Launch Bundle (brand + flyer + landing page)</option>
+              <option value="Product Launch Bundle">Product Launch Bundle (advert + promo video + social content)</option>
+              <option value="Social Growth Bundle">Social Growth Bundle (monthly social content)</option>
               <option value="Other creative request">Other creative request</option>
             </select>
           </div>
         </div>
+        <div class="grid">
+          <div>
+            <label for="customerPhone">Phone / WhatsApp number</label>
+            <input id="customerPhone" name="customerPhone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="40" placeholder="+234...">
+          </div>
+          <div>
+            <label for="customerEmail">Email address (optional)</label>
+            <input id="customerEmail" name="customerEmail" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com">
+          </div>
+        </div>
+        <label for="brandName">Business or project name (optional)</label>
+        <input id="brandName" name="brandName" maxlength="100" placeholder="Name of your brand, event or project">
         <label for="projectBrief">What do you need?</label>
         <textarea id="projectBrief" name="projectBrief" required maxlength="1200" placeholder="Describe the design or video, what it is for, and any important text or ideas."></textarea>
+        <div class="grid">
+          <div>
+            <label for="targetAudience">Who is this project for? (optional)</label>
+            <input id="targetAudience" name="targetAudience" maxlength="160" placeholder="e.g. students, local customers, event guests">
+          </div>
+          <div>
+            <label for="projectGoal">Main goal</label>
+            <select id="projectGoal" name="projectGoal">
+              <option value="Promote a product or service">Promote a product or service</option>
+              <option value="Build brand awareness">Build brand awareness</option>
+              <option value="Announce an event or offer">Announce an event or offer</option>
+              <option value="Get enquiries or bookings">Get enquiries or bookings</option>
+              <option value="Present business information">Present business information</option>
+              <option value="Other / to be discussed">Other / to be discussed</option>
+            </select>
+          </div>
+        </div>
+        <label for="usage">Where will the work be used? (optional)</label>
+        <select id="usage" name="usage">
+          <option value="Instagram / Facebook">Instagram / Facebook</option>
+          <option value="WhatsApp">WhatsApp</option>
+          <option value="Website">Website</option>
+          <option value="Print / physical display">Print / physical display</option>
+          <option value="Multiple platforms">Multiple platforms</option>
+          <option value="Not decided">Not decided</option>
+        </select>
+        <label for="deliverables">What should we deliver? (optional)</label>
+        <input id="deliverables" name="deliverables" maxlength="240" placeholder="e.g. 2 flyers, 5 social posts, 1 edited reel">
         <div class="grid">
           <div>
             <label for="deadline">Preferred deadline</label>
@@ -71,14 +128,34 @@
             <input id="budget" name="budget" maxlength="60" placeholder="e.g. ₦5,000–₦10,000">
           </div>
         </div>
-        <label for="reference">Reference link (optional)</label>
-        <input id="reference" name="reference" type="url" maxlength="300" placeholder="Link to an example or reference">
+        <div class="grid">
+          <div>
+            <label for="reference">Reference link (optional)</label>
+            <input id="reference" name="reference" type="url" maxlength="300" placeholder="Link to an example or reference">
+          </div>
+        </div>
         <p class="hint">Please do not enter passwords, bank details or sensitive personal information here.</p>
-        <button type="submit">Continue to WhatsApp</button>
+        <div class="anti-spam" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <p id="submitStatus" class="hint" role="status" aria-live="polite"></p>
+        <section class="review" aria-live="polite" aria-atomic="true">
+          <h2>Your request at a glance</h2>
+          <p id="briefPreview">Choose a service and describe your project to build your request summary.</p>
+        </section>
+        <section class="next-steps" aria-label="What happens after you send your request">
+          <h2>What happens next</h2>
+          <ol>
+            <li>Review the prepared message in WhatsApp and choose Send.</li>
+            <li>We discuss any missing details and confirm the exact deliverables.</li>
+            <li>You receive the price, timeline, revision terms and payment arrangement for approval.</li>
+            <li>Work begins only after you approve the terms and the agreed starting payment, if any.</li>
+          </ol>
+        </section>
+        <button type="submit">Review &amp; Continue to WhatsApp</button>
       </form>
-      <div class="notice">This form does not store your details on the website. It prepares a message for WhatsApp. Review the message and choose Send in WhatsApp yourself.</div>
+      <div class="notice">When you submit, your project request is saved securely so our team can follow it up. WhatsApp then opens with a prepared message. Review it and choose Send yourself.</div>
     </section>
-    <footer>We confirm the final price, scope and delivery date with you before work begins.</footer>
+    <p class="privacy-note">Your submitted project details are saved securely so the team can manage your enquiry. A WhatsApp message is then prepared for you to review and send. Read our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a>.</p>
+  <footer>We confirm the final price, scope and delivery date with you before work begins.</footer>
   </main>
   <script>
     const form = document.getElementById("orderForm");
@@ -88,28 +165,120 @@
     const presets = {
       "graphic-design": "Flyer or poster design",
       "social-design": "Social media design package",
-      "video-editing": "Short promotional video editing"
+      "video-editing": "Short promotional video editing",
+      "brand-design": "Logo or brand starter",
+      "website-design": "Website or landing page",
+      "website-care": "Website Care & Updates",
+      "bundle-business-launch": "Business Launch Bundle",
+      "bundle-product-launch": "Product Launch Bundle",
+      "bundle-social-growth": "Social Growth Bundle"
     };
     if (preset && presets[preset]) serviceSelect.value = presets[preset];
-    form.addEventListener("submit", function (event) {
+
+    const preview = document.getElementById("briefPreview");
+    const status = document.getElementById("submitStatus");
+    const submitButton = form.querySelector('button[type="submit"]');
+    const formStartedAt = Date.now();
+    const previewFields = ["customerName","customerType","service","brandName","projectBrief","targetAudience","projectGoal","usage","deliverables","deadline","budget","customerPhone","customerEmail"];
+    function updateBriefPreview() {
+      if (!preview) return;
+      const read = id => document.getElementById(id).value.trim();
+      const name = read("customerName") || "Name not added";
+      const service = read("service") || "Service not selected";
+      const project = read("projectBrief") || "Project description not added yet";
+      const brand = read("brandName") || "No business/project name";
+      const audience = read("targetAudience") || "Audience not specified";
+      const goal = read("projectGoal");
+      const usage = read("usage");
+      const deadline = read("deadline") || "Flexible / not specified";
+      const budget = read("budget") || "To be discussed";
+      const phone = read("customerPhone") || "Phone not added";
+      preview.textContent = name + " • " + phone + " • " + service + " • " + brand + " • Goal: " + goal + " • Audience: " + audience + " • Use: " + usage + " • Deadline: " + deadline + " • Budget: " + budget + " • Brief: " + project;
+    }
+    previewFields.forEach(id => {
+      const field = document.getElementById(id);
+      if (field) {
+        field.addEventListener("input", updateBriefPreview);
+        field.addEventListener("change", updateBriefPreview);
+      }
+    });
+    updateBriefPreview();
+
+    const deadlineInput = document.getElementById("deadline");
+    const today = new Date();
+    const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    deadlineInput.min = localToday;
+
+    form.addEventListener("submit", async function (event) {
       event.preventDefault();
       if (!form.reportValidity()) return;
-      const value = function (id) { return document.getElementById(id).value.trim(); };
-      const lines = [
-        "Hello Saeed Media Hub, I would like to request a quotation.",
-        "",
-        "Name: " + value("customerName"),
-        "Customer type: " + value("customerType"),
-        "Service: " + value("service"),
-        "Project brief: " + value("projectBrief"),
-        "Preferred deadline: " + (value("deadline") || "Not specified"),
-        "Approximate budget: " + (value("budget") || "Not specified"),
-        "Reference link: " + (value("reference") || "None"),
-        "",
-        "Please confirm the price, scope and delivery timeline."
-      ];
-      const url = "https://wa.me/2347077992618?text=" + encodeURIComponent(lines.join("\n"));
-      window.location.href = url;
+      const value = id => document.getElementById(id).value.trim();
+      const payload = {
+        customerName: value("customerName"),
+        customerType: value("customerType"),
+        phone: value("customerPhone"),
+        customerEmail: value("customerEmail"),
+        service: value("service"),
+        brandName: value("brandName"),
+        projectBrief: value("projectBrief"),
+        targetAudience: value("targetAudience"),
+        projectGoal: value("projectGoal"),
+        usage: value("usage"),
+        deliverables: value("deliverables"),
+        deadline: value("deadline"),
+        budget: value("budget"),
+        reference: value("reference"),
+        website: value("website"),
+        formStartedAt
+      };
+
+      submitButton.disabled = true;
+      submitButton.textContent = "Saving your request…";
+      status.textContent = "Securely recording your enquiry. Please keep this page open.";
+
+      try {
+        const response = await fetch("https://xzdpeejdgeiqgptvchlh.supabase.co/functions/v1/submit-customer-enquiry", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": "sb_publishable_wdLpGiUR0qw6v5KcJg1eWA_rvBHmHjF"
+          },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok || !result.reference) {
+          throw new Error(result.error || "We could not save your request. Please try again.");
+        }
+
+        status.textContent = "Request saved successfully. Reference: " + result.reference + ". Opening WhatsApp…";
+        const lines = [
+          "Hello Saeed Media Hub, I have submitted a project request through your website.",
+          "",
+          "Enquiry reference: " + result.reference,
+          "Name: " + value("customerName"),
+          "Phone / WhatsApp: " + value("customerPhone"),
+          "Customer type: " + value("customerType"),
+          "Service: " + value("service"),
+          "Business or project name: " + (value("brandName") || "Not provided"),
+          "Project brief: " + value("projectBrief"),
+          "Main goal: " + value("projectGoal"),
+          "Target audience: " + (value("targetAudience") || "Not specified"),
+          "Intended use: " + value("usage"),
+          "Deliverables requested: " + (value("deliverables") || "To be discussed"),
+          "Preferred deadline: " + (value("deadline") || "Not specified"),
+          "Approximate budget: " + (value("budget") || "Not specified"),
+          "Email: " + (value("customerEmail") || "Not provided"),
+          "Reference link: " + (value("reference") || "None"),
+          "",
+          "Please confirm the price, scope and delivery timeline."
+        ];
+        const url = "https://wa.me/2347077992618?text=" + encodeURIComponent(lines.join("\n"));
+        window.location.href = url;
+      } catch (error) {
+        status.textContent = error.message || "Something went wrong. Please try again or contact us on WhatsApp.";
+        submitButton.disabled = false;
+        submitButton.textContent = "Try submitting again";
+      }
     });
   </script>
 </body>
