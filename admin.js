@@ -21,6 +21,38 @@
     await initialise(data.user);
   });
 
+  $("showRecovery").addEventListener("click", () => {
+    $("recoveryEmail").value = $("email").value.trim();
+    show("loginForm",false); show("recoveryForm",true); setStatus("authStatus","");
+  });
+  $("cancelRecovery").addEventListener("click", () => {
+    show("recoveryForm",false); show("loginForm",true); setStatus("authStatus","");
+  });
+  $("recoveryForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const email = $("recoveryEmail").value.trim();
+    setStatus("authStatus","Sending password reset email…");
+    const redirectTo = window.location.origin + window.location.pathname + "?flow=recovery";
+    const { error } = await db.auth.resetPasswordForEmail(email,{redirectTo});
+    if (error) { setStatus("authStatus","Could not send reset email: " + error.message); return; }
+    setStatus("authStatus","If an account exists for that address, a password reset link has been sent. Open the newest email on this device.");
+  });
+
+  $("setPasswordForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const password = $("newPassword").value;
+    if (password.length < 10) { setStatus("passwordStatus","Use at least 10 characters."); return; }
+    if (password !== $("confirmPassword").value) { setStatus("passwordStatus","The passwords do not match."); return; }
+    setStatus("passwordStatus","Saving your password…");
+    const { data, error } = await db.auth.updateUser({password});
+    if (error) { setStatus("passwordStatus","Password update failed: " + error.message); return; }
+    $("setPasswordForm").reset();
+    window.history.replaceState({},document.title,window.location.pathname);
+    show("passwordPanel",false);
+    setStatus("authStatus","Password saved. Checking staff access…");
+    await initialise(data.user);
+  });
+
   $("refreshBtn").addEventListener("click", async () => { $("refreshBtn").disabled = true; await refreshAll(); $("refreshBtn").disabled = false; });
 
   $("logoutBtn").addEventListener("click", async () => {
@@ -206,5 +238,26 @@
   }));
   document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$(button.dataset.close).close()));
 
-  db.auth.getSession().then(({data})=>{if(data.session)initialise(data.session.user);});
+  const callbackParams = new URLSearchParams(window.location.search);
+  const callbackHash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const callbackFlow = callbackParams.get("flow") || callbackHash.get("type");
+  const isPasswordCallback = ["invite","recovery"].includes(callbackFlow);
+
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY" || isPasswordCallback) {
+      show("authPanel",false); show("appPanel",false); show("passwordPanel",true);
+      $("passwordHeading").textContent = callbackFlow === "invite" ? "Create your staff password" : "Reset your staff password";
+      $("passwordHelp").textContent = "Choose a strong password of at least 10 characters. Your password is never shared with staff.";
+    }
+  });
+
+  db.auth.getSession().then(({data,error})=>{
+    if (error) { setStatus("authStatus","Could not restore your sign-in session: " + error.message); return; }
+    if (isPasswordCallback && data.session) {
+      show("authPanel",false); show("appPanel",false); show("passwordPanel",true);
+      $("passwordHeading").textContent = callbackFlow === "invite" ? "Create your staff password" : "Reset your staff password";
+    } else if (data.session) {
+      initialise(data.session.user);
+    }
+  });
 })();
