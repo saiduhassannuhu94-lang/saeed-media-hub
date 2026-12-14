@@ -135,6 +135,7 @@
           </div>
           <button class="btn" type="submit">Save enquiry</button> <button class="btn secondary" type="button" id="cancelEnquiry">Cancel</button>
         </form>
+        <div class="section section-head"><div><h2>Sales pipeline snapshot</h2><p class="muted">Counts are based on saved enquiry, quotation and project records. They are not proof of customer conversion unless records are kept up to date.</p></div></div><div id="salesFunnel" class="stats" aria-live="polite"><div class="stat"><span>Enquiries</span><strong>0</strong></div><div class="stat"><span>Enquiries with quotes</span><strong>0</strong></div><div class="stat"><span>Accepted quotes</span><strong>0</strong></div><div class="stat"><span>Projects created</span><strong>0</strong></div></div><p id="salesFunnelNote" class="muted">Loading pipeline data…</p>
         <div class="toolbar"><input id="enquirySearch" type="search" placeholder="Search customer, phone or service"><select id="statusFilter"><option value="">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="quoted">Quoted</option><option value="approved">Approved</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="declined">Declined</option><option value="archived">Archived</option></select></div>
         <div id="enquiriesTable" class="table-wrap"><div class="empty">Sign in to load enquiries.</div></div>
       </section>
