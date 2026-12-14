@@ -4,7 +4,7 @@
   const { createClient } = window.supabase;
   const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   const $ = id => document.getElementById(id);
-  const state = { user:null, profile:null, canManage:false, enquiries:[], projects:[], quotes:[], payments:[], logs:[], currentEnquiry:null };
+  const state = { user:null, profile:null, canManage:false, enquiries:[], projects:[], quotes:[], payments:[], expenses:[], logs:[], currentEnquiry:null };
   const statusLabels = {new:"New",reviewing:"Reviewing",quoted:"Quoted",approved:"Approved",in_progress:"In progress",completed:"Completed",declined:"Declined",archived:"Archived"};
   const projectLabels = {not_started:"Not started",in_progress:"In progress",waiting_for_customer:"Waiting for customer",review:"Review",completed:"Completed",cancelled:"Cancelled"};
   const quoteLabels = {draft:"Draft",sent:"Sent",accepted:"Accepted",rejected:"Rejected",expired:"Expired"};
@@ -81,6 +81,7 @@
     $("createQuoteBtn").classList.toggle("hidden", !state.canManage);
     $("createProjectBtn").classList.toggle("hidden", !state.canManage);
     $("paymentsTab").classList.toggle("hidden", !state.canManage);
+    $("financeTab").classList.toggle("hidden", !state.canManage);
     show("authPanel",false); show("appPanel",true);
     await refreshAll();
   }
@@ -92,11 +93,12 @@
       db.from("projects").select("*").order("created_at",{ascending:false}),
       db.from("quotes").select("*").order("created_at",{ascending:false}),
       db.from("communication_logs").select("*").order("created_at",{ascending:false}),
-      state.canManage ? db.from("project_payments").select("*").order("received_at",{ascending:false}) : Promise.resolve({data:[],error:null})
+      state.canManage ? db.from("project_payments").select("*").order("received_at",{ascending:false}) : Promise.resolve({data:[],error:null}),
+      state.canManage ? db.from("project_expenses").select("*").order("spent_at",{ascending:false}) : Promise.resolve({data:[],error:null})
     ]);
     const failed = results.find(result => result.error);
     if (failed) { setStatus("appStatus","Could not load records: " + failed.error.message); return; }
-    [state.enquiries,state.projects,state.quotes,state.logs,state.payments] = results.map(result => result.data || []);
+    [state.enquiries,state.projects,state.quotes,state.logs,state.payments,state.expenses] = results.map(result => result.data || []);
     renderAll(); setStatus("appStatus","");
   }
 
@@ -106,7 +108,7 @@
     $("statProjects").textContent = state.projects.filter(p => ["not_started","in_progress","waiting_for_customer","review"].includes(p.status)).length;
     $("statQuotes").textContent = state.quotes.filter(q => ["draft","sent"].includes(q.status)).length;
     $("statFollowUps").textContent = state.logs.filter(log => log.follow_up_at && !log.follow_up_completed_at && new Date(log.follow_up_at) <= new Date()).length;
-    renderEnquiries(); renderProjects(); renderQuotes(); renderPayments(); renderLogs(); populateLogEnquiries(); populatePaymentProjects();
+    renderEnquiries(); renderProjects(); renderQuotes(); renderPayments(); renderFinance(); renderLogs(); populateLogEnquiries(); populatePaymentProjects(); populateExpenseProjects();
   }
 
   function renderEnquiries() {
@@ -143,6 +145,25 @@
 
   function populatePaymentProjects() {
     $("payProject").innerHTML='<option value="">Choose a project</option>'+state.projects.map(p=>{const e=state.enquiries.find(x=>x.id===p.enquiry_id);return '<option value="'+p.id+'">'+esc(p.project_name)+' · '+esc(e?.customer_name||"Customer")+' · '+money(p.agreed_amount)+'</option>';}).join("");
+  }
+
+  function renderFinance() {
+    const totalCosts=state.expenses.reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const totalReceived=state.payments.reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const netCash=totalReceived-totalCosts;
+    $("statExpenses").textContent=money(totalCosts);
+    $("statNetCash").textContent=money(netCash);
+    show("expenseStats",state.canManage);show("netCashStats",state.canManage);
+    $("financeSummary").textContent="Recorded payments: "+money(totalReceived)+" · Recorded paid costs: "+money(totalCosts)+" · Cash difference: "+money(netCash)+". This excludes unrecorded costs, taxes, owner withdrawals and other overheads.";
+    const eligible=state.projects.filter(p=>p.agreed_amount!==null&&p.agreed_amount!==undefined);
+    if(!eligible.length){$("projectMarginTable").innerHTML='<div class="empty">No projects have an agreed amount yet. Add an agreed project amount to estimate its margin.</div>';}
+    else{$("projectMarginTable").innerHTML='<table><thead><tr><th>Project</th><th>Agreed amount</th><th>Recorded costs</th><th>Estimated margin before overheads</th></tr></thead><tbody>'+eligible.map(p=>{const e=state.enquiries.find(x=>x.id===p.enquiry_id);const cost=state.expenses.filter(x=>x.project_id===p.id).reduce((n,x)=>n+Number(x.amount||0),0);const margin=Number(p.agreed_amount)-cost;return '<tr><td>'+esc(p.project_name)+'<br><span class="muted">'+esc(e?.customer_name||"Customer")+'</span></td><td>'+money(p.agreed_amount)+'</td><td>'+money(cost)+'</td><td><strong>'+money(margin)+'</strong></td></tr>';}).join("")+'</tbody></table><p class="muted">Estimated margin = agreed project amount minus recorded direct costs. It is not net profit and excludes costs not entered here.</p>';}
+    if(!state.expenses.length){$("expensesTable").innerHTML='<div class="empty">No project costs recorded. Add costs only after payment has actually been made.</div>';return;}
+    $("expensesTable").innerHTML='<table><thead><tr><th>Project</th><th>Category</th><th>Description</th><th>Amount</th><th>Reference</th><th>Date paid</th></tr></thead><tbody>'+state.expenses.map(x=>{const p=state.projects.find(y=>y.id===x.project_id);return '<tr><td>'+esc(p?.project_name||"Project record")+'</td><td>'+esc(x.category.replace("_"," "))+'</td><td>'+esc(x.description)+'</td><td><strong>'+money(x.amount)+'</strong></td><td>'+esc(x.expense_reference||"Not supplied")+'</td><td>'+new Date(x.spent_at).toLocaleString()+'</td></tr>';}).join("")+'</tbody></table><p class="muted">Expense records are append-only in this dashboard. Corrections require an owner-reviewed adjustment process.</p>';
+  }
+
+  function populateExpenseProjects() {
+    $("expenseProject").innerHTML='<option value="">Choose a project</option>'+state.projects.map(p=>{const e=state.enquiries.find(x=>x.id===p.enquiry_id);return '<option value="'+p.id+'">'+esc(p.project_name)+' · '+esc(e?.customer_name||"Customer")+'</option>';}).join("");
   }
 
   function renderLogs() {
@@ -302,6 +323,27 @@
     $("paymentDialog").close();$("paymentForm").reset();await refreshAll();setStatus("appStatus","Payment recorded. Revenue totals have been refreshed.");
   });
 
+  $("showExpenseForm").addEventListener("click",()=>{
+    if(!state.canManage){setStatus("appStatus","Only the owner or a manager can record project costs.");return;}
+    $("expenseForm").reset();populateExpenseProjects();
+    $("expenseSpentAt").value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+    $("expenseDialog").showModal();
+  });
+  $("expenseForm").addEventListener("submit",async event=>{
+    event.preventDefault();if(!state.canManage||!state.user)return;
+    const amount=Number($("expenseAmount").value);
+    if(!Number.isFinite(amount)||amount<=0){setStatus("appStatus","Enter an amount greater than zero.");return;}
+    const project=state.projects.find(p=>p.id===$("expenseProject").value);
+    if(!project){setStatus("appStatus","Choose a valid project.");return;}
+    const description=$("expenseDescription").value.trim();
+    if(description.length<3){setStatus("appStatus","Add a clear expense description.");return;}
+    const record={project_id:project.id,amount,currency:"NGN",category:$("expenseCategory").value,description,expense_reference:$("expenseReference").value.trim()||null,spent_at:$("expenseSpentAt").value?new Date($("expenseSpentAt").value).toISOString():new Date().toISOString(),recorded_by:state.user.id};
+    setStatus("appStatus","Saving project cost…");
+    const {error}=await db.from("project_expenses").insert(record);
+    if(error){setStatus("appStatus","Could not save project cost: "+error.message);return;}
+    $("expenseDialog").close();$("expenseForm").reset();await refreshAll();setStatus("appStatus","Project cost recorded. Financial totals refreshed.");
+  });
+
   $("showLogForm").addEventListener("click",()=>show("logForm",true));
   $("cancelLog").addEventListener("click",()=>{ $("logForm").reset();show("logForm",false); });
   $("logForm").addEventListener("submit",async event=>{
@@ -314,7 +356,7 @@
 
   document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>{
     document.querySelectorAll("[data-tab]").forEach(tab=>tab.classList.toggle("active",tab===button));
-    ["enquiries","projects","quotes","payments","activity"].forEach(name=>show("view-"+name,name===button.dataset.tab));
+    ["enquiries","projects","quotes","payments","finance","activity"].forEach(name=>show("view-"+name,name===button.dataset.tab));
   }));
   document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$(button.dataset.close).close()));
 
