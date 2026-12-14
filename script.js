@@ -831,6 +831,8 @@ document.addEventListener("DOMContentLoaded", () => {
             "contact-form"
         );
 
+    const contactStatus = document.getElementById("contact-status");
+
 
     if (contactForm) {
 
@@ -861,9 +863,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 submitButton.disabled =
                     true;
 
-
                 submitButton.innerHTML =
                     "Sending...";
+
+                if (contactStatus) {
+                    contactStatus.className = "form-status";
+                    contactStatus.textContent = "Sending your message...";
+                }
 
 
                 try {
@@ -891,10 +897,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     );
 
 
-                    alert(
-                        "✅ Message sent successfully!"
-                    );
-
+                    if (contactStatus) {
+                        contactStatus.className = "form-status success";
+                        contactStatus.textContent = "Your message was sent successfully.";
+                    }
 
                     contactForm.reset();
 
@@ -907,9 +913,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     );
 
 
-                    alert(
-                        "❌ Failed to send message. Please try again."
-                    );
+                    if (contactStatus) {
+                        contactStatus.className = "form-status error";
+                        contactStatus.textContent = "We couldn't send your message. Please try again or contact us through WhatsApp.";
+                    }
 
                 } finally {
 
