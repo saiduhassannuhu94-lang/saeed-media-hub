@@ -11,6 +11,13 @@
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const fmtDate = value => value ? new Date(value).toLocaleDateString() : "Not set";
   const money = value => value == null ? "Not set" : new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(value));
+  const whatsappNumber = value => {
+    let digits = String(value || "").replace(/\D/g, "");
+    if (digits.startsWith("00")) digits = digits.slice(2);
+    if (digits.startsWith("0")) digits = "234" + digits.slice(1);
+    else if (digits.length === 10) digits = "234" + digits;
+    return /^\d{8,15}$/.test(digits) ? digits : "";
+  };
   const setStatus = (id, message) => { $(id).textContent = message || ""; };
   const show = (id, visible) => $(id).classList.toggle("hidden", !visible);
 
@@ -114,7 +121,7 @@
 
   function renderQuotes() {
     if (!state.quotes.length) { $("quotesTable").innerHTML = '<div class="empty">No quotations have been recorded. Draft quotes will appear here.</div>'; return; }
-    $("quotesTable").innerHTML = '<table><thead><tr><th>Customer</th><th>Amount</th><th>Scope</th><th>Valid until</th><th>Status</th></tr></thead><tbody>'+state.quotes.map(q=>{const e=state.enquiries.find(x=>x.id===q.enquiry_id);return '<tr><td>'+esc(e?.customer_name||"Customer record")+'</td><td><strong>'+money(q.amount)+'</strong></td><td>'+esc(q.scope.slice(0,100))+'</td><td>'+fmtDate(q.valid_until)+'</td><td><select data-quote-status="'+q.id+'" '+(state.canManage?'':'disabled')+'>'+Object.entries(quoteLabels).map(([v,l])=>'<option value="'+v+'" '+(q.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select></td></tr>';}).join("")+'</tbody></table>';
+    $("quotesTable").innerHTML = '<table><thead><tr><th>Customer</th><th>Amount</th><th>Scope</th><th>Valid until</th><th>Status</th><th>Delivery</th></tr></thead><tbody>'+state.quotes.map(q=>{const e=state.enquiries.find(x=>x.id===q.enquiry_id);const canPrepare=Boolean(whatsappNumber(e?.phone));return '<tr><td><strong>'+esc(e?.customer_name||"Customer record")+'</strong><br><span class="muted">'+esc(e?.phone||"No phone")+'</span></td><td><strong>'+money(q.amount)+'</strong></td><td>'+esc(q.scope.slice(0,100))+'</td><td>'+fmtDate(q.valid_until)+'</td><td><select data-quote-status="'+q.id+'" '+(state.canManage?'':'disabled')+'>'+Object.entries(quoteLabels).map(([v,l])=>'<option value="'+v+'" '+(q.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select></td><td><button class="btn secondary" data-prepare-quote="'+q.id+'" '+(!state.canManage||!canPrepare?'disabled title="A valid customer WhatsApp number is required"':'')+'>Prepare WhatsApp</button></td></tr>';}).join("")+'</tbody></table><p class="muted">This opens a message for staff to review and send. It does not send automatically. Mark a quote as Sent only after you have sent it.</p>';
   }
 
   function renderLogs() {
@@ -164,6 +171,34 @@
     if(error){setStatus("appStatus","Project update failed: "+error.message);await refreshAll();return;}
     await refreshAll();setStatus("appStatus","Project status updated.");
   });
+  $("quotesTable").addEventListener("click",event=>{
+    const button=event.target.closest("[data-prepare-quote]");
+    if(!button)return;
+    const quote=state.quotes.find(item=>item.id===button.dataset.prepareQuote);
+    if(!quote)return;
+    const enquiry=state.enquiries.find(item=>item.id===quote.enquiry_id);
+    const number=whatsappNumber(enquiry?.phone);
+    if(!number){setStatus("appStatus","A valid customer WhatsApp number is required before preparing this quote.");return;}
+    const lines=[
+      "Hello "+(enquiry.customer_name||""),
+      "",
+      "Here is your quotation from Saeed Media Hub:",
+      "Service: "+enquiry.service,
+      "Quoted amount: "+money(quote.amount),
+      "",
+      "Scope and deliverables:",
+      quote.scope,
+      "",
+      "Terms: "+(quote.terms||"As agreed with our team."),
+      "Valid until: "+fmtDate(quote.valid_until),
+      "",
+      "Please review the quotation and reply if you approve or would like to discuss any detail. Work begins only after the scope, timeline and payment terms are agreed."
+    ];
+    const url="https://wa.me/"+number+"?text="+encodeURIComponent(lines.join("\n"));
+    window.open(url,"_blank","noopener,noreferrer");
+    setStatus("appStatus","WhatsApp draft prepared. Review and send it yourself, then mark the quote as Sent.");
+  });
+
   $("quotesTable").addEventListener("change",async event=>{
     const id=event.target.dataset.quoteStatus;if(!id)return;
     const quote = state.quotes.find(item => item.id === id);
