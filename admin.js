@@ -80,6 +80,7 @@
     $("welcome").textContent = "Signed in as " + profile.full_name + " · " + (profile.role === "admin" ? "manager" : profile.role);
     $("createQuoteBtn").classList.toggle("hidden", !state.canManage);
     $("createProjectBtn").classList.toggle("hidden", !state.canManage);
+    $("paymentsTab").classList.toggle("hidden", !state.canManage);
     show("authPanel",false); show("appPanel",true);
     await refreshAll();
   }
