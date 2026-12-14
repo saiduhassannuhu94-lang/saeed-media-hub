@@ -21,7 +21,7 @@
 @media(max-width:520px){.overview-samples img{height:130px}}
 
 
-/* Photographic portfolio presentation */
+/* Original illustrative portfolio presentation */
 .overview-samples{display:none!important}
 .visual img{aspect-ratio:16/10;object-fit:cover}
 .card>img{aspect-ratio:16/10;object-fit:cover}
