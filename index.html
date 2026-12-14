@@ -60,27 +60,12 @@
 
     <!-- EmailJS -->
 
+    <!-- Load feedback email service without blocking the first page render. -->
     <script
+        async
         src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"
+        onload="if (window.emailjs) emailjs.init({ publicKey: 'zt2mC9KJYDqUuY0vb' });"
     ></script>
-
-
-    <!-- EmailJS Public Key -->
-
-    <script>
-
-        (function () {
-
-            emailjs.init({
-
-                publicKey:
-                    "zt2mC9KJYDqUuY0vb"
-
-            });
-
-        })();
-
-    </script>
 
 </head>
 
