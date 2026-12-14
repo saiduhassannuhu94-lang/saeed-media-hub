@@ -4,7 +4,7 @@
   const { createClient } = window.supabase;
   const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   const $ = id => document.getElementById(id);
-  const state = { user:null, profile:null, enquiries:[], projects:[], quotes:[], logs:[], currentEnquiry:null };
+  const state = { user:null, profile:null, canManage:false, enquiries:[], projects:[], quotes:[], logs:[], currentEnquiry:null };
   const statusLabels = {new:"New",reviewing:"Reviewing",quoted:"Quoted",approved:"Approved",in_progress:"In progress",completed:"Completed",declined:"Declined",archived:"Archived"};
   const projectLabels = {not_started:"Not started",in_progress:"In progress",waiting_for_customer:"Waiting for customer",review:"Review",completed:"Completed",cancelled:"Cancelled"};
   const quoteLabels = {draft:"Draft",sent:"Sent",accepted:"Accepted",rejected:"Rejected",expired:"Expired"};
@@ -69,7 +69,10 @@
       return;
     }
     state.profile = profile;
-    $("welcome").textContent = "Signed in as " + profile.full_name + " · " + profile.role;
+    state.canManage = ["owner","admin"].includes(profile.role);
+    $("welcome").textContent = "Signed in as " + profile.full_name + " · " + (profile.role === "admin" ? "manager" : profile.role);
+    $("createQuoteBtn").classList.toggle("hidden", !state.canManage);
+    $("createProjectBtn").classList.toggle("hidden", !state.canManage);
     show("authPanel",false); show("appPanel",true);
     await refreshAll();
   }
@@ -101,23 +104,23 @@
     const term = $("enquirySearch").value.trim().toLowerCase(), filter = $("statusFilter").value;
     const rows = state.enquiries.filter(e => (!filter || e.status === filter) && [e.customer_name,e.phone,e.service,e.business_name].join(" ").toLowerCase().includes(term));
     if (!rows.length) { $("enquiriesTable").innerHTML = '<div class="empty">No matching enquiries yet. Add a real customer request to begin.</div>'; return; }
-    $("enquiriesTable").innerHTML = '<table><thead><tr><th>Customer</th><th>Service</th><th>Source</th><th>Received</th><th>Status</th><th>Manage</th></tr></thead><tbody>' + rows.map(e => '<tr><td><strong>'+esc(e.customer_name)+'</strong><br><span class="muted">'+esc(e.phone)+'</span></td><td>'+esc(e.service)+'</td><td><span class="pill">'+esc(e.source==="website"?"Website":"Manual")+'</span></td><td>'+fmtDate(e.created_at)+'</td><td><span class="pill">'+esc(statusLabels[e.status]||e.status)+'</span></td><td><div class="row-actions"><select aria-label="Change status for '+esc(e.customer_name)+'" data-enquiry-status="'+e.id+'">'+Object.entries(statusLabels).map(([v,l])=>'<option value="'+v+'" '+(e.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select><button class="btn secondary" data-open-enquiry="'+e.id+'">Details</button></div></td></tr>').join("")+'</tbody></table>';
+    $("enquiriesTable").innerHTML = '<table><thead><tr><th>Customer</th><th>Service</th><th>Source</th><th>Received</th><th>Status</th><th>Manage</th></tr></thead><tbody>' + rows.map(e => '<tr><td><strong>'+esc(e.customer_name)+'</strong><br><span class="muted">'+esc(e.phone)+'</span></td><td>'+esc(e.service)+'</td><td><span class="pill">'+esc(e.source==="website"?"Website":"Manual")+'</span></td><td>'+fmtDate(e.created_at)+'</td><td><span class="pill">'+esc(statusLabels[e.status]||e.status)+'</span></td><td><div class="row-actions"><select aria-label="Change status for '+esc(e.customer_name)+'" data-enquiry-status="'+e.id+'" '+(state.canManage?'':'disabled')+'>'+Object.entries(statusLabels).map(([v,l])=>'<option value="'+v+'" '+(e.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select><button class="btn secondary" data-open-enquiry="'+e.id+'">Details</button></div></td></tr>').join("")+'</tbody></table>';
   }
 
   function renderProjects() {
     if (!state.projects.length) { $("projectsTable").innerHTML = '<div class="empty">No project records yet. Create a project after a customer approves the scope.</div>'; return; }
-    $("projectsTable").innerHTML = '<table><thead><tr><th>Project</th><th>Enquiry</th><th>Agreed amount</th><th>Due date</th><th>Status</th></tr></thead><tbody>'+state.projects.map(p=>{const e=state.enquiries.find(x=>x.id===p.enquiry_id);return '<tr><td><strong>'+esc(p.project_name)+'</strong></td><td>'+esc(e?.customer_name||"Customer record")+'</td><td>'+money(p.agreed_amount)+'</td><td>'+fmtDate(p.due_date)+'</td><td><select data-project-status="'+p.id+'">'+Object.entries(projectLabels).map(([v,l])=>'<option value="'+v+'" '+(p.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select></td></tr>';}).join("")+'</tbody></table>';
+    $("projectsTable").innerHTML = '<table><thead><tr><th>Project</th><th>Enquiry</th><th>Agreed amount</th><th>Due date</th><th>Status</th></tr></thead><tbody>'+state.projects.map(p=>{const e=state.enquiries.find(x=>x.id===p.enquiry_id);return '<tr><td><strong>'+esc(p.project_name)+'</strong></td><td>'+esc(e?.customer_name||"Customer record")+'</td><td>'+money(p.agreed_amount)+'</td><td>'+fmtDate(p.due_date)+'</td><td><select data-project-status="'+p.id+'" '+(state.canManage?'':'disabled')+'>'+Object.entries(projectLabels).map(([v,l])=>'<option value="'+v+'" '+(p.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select></td></tr>';}).join("")+'</tbody></table>';
   }
 
   function renderQuotes() {
     if (!state.quotes.length) { $("quotesTable").innerHTML = '<div class="empty">No quotations have been recorded. Draft quotes will appear here.</div>'; return; }
-    $("quotesTable").innerHTML = '<table><thead><tr><th>Customer</th><th>Amount</th><th>Scope</th><th>Valid until</th><th>Status</th></tr></thead><tbody>'+state.quotes.map(q=>{const e=state.enquiries.find(x=>x.id===q.enquiry_id);return '<tr><td>'+esc(e?.customer_name||"Customer record")+'</td><td><strong>'+money(q.amount)+'</strong></td><td>'+esc(q.scope.slice(0,100))+'</td><td>'+fmtDate(q.valid_until)+'</td><td><select data-quote-status="'+q.id+'">'+Object.entries(quoteLabels).map(([v,l])=>'<option value="'+v+'" '+(q.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select></td></tr>';}).join("")+'</tbody></table>';
+    $("quotesTable").innerHTML = '<table><thead><tr><th>Customer</th><th>Amount</th><th>Scope</th><th>Valid until</th><th>Status</th></tr></thead><tbody>'+state.quotes.map(q=>{const e=state.enquiries.find(x=>x.id===q.enquiry_id);return '<tr><td>'+esc(e?.customer_name||"Customer record")+'</td><td><strong>'+money(q.amount)+'</strong></td><td>'+esc(q.scope.slice(0,100))+'</td><td>'+fmtDate(q.valid_until)+'</td><td><select data-quote-status="'+q.id+'" '+(state.canManage?'':'disabled')+'>'+Object.entries(quoteLabels).map(([v,l])=>'<option value="'+v+'" '+(q.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select></td></tr>';}).join("")+'</tbody></table>';
   }
 
   function renderLogs() {
     const openFollowUps = state.logs.filter(log => log.follow_up_at && !log.follow_up_completed_at).sort((a,b)=>new Date(a.follow_up_at)-new Date(b.follow_up_at));
     if (!openFollowUps.length) $("followUpQueue").innerHTML = '<div class="empty">No open follow-ups. Add a reminder when you log your next customer interaction.</div>';
-    else $("followUpQueue").innerHTML = '<table><thead><tr><th>Customer</th><th>Due</th><th>Latest note</th><th>Action</th></tr></thead><tbody>'+openFollowUps.map(log=>{const e=state.enquiries.find(x=>x.id===log.enquiry_id);const due=new Date(log.follow_up_at);const overdue=due<=new Date();return '<tr><td><strong>'+esc(e?.customer_name||"Customer record")+'</strong><br><span class="muted">'+esc(e?.phone||"")+'</span></td><td><span class="pill">'+(overdue?'Due / overdue':'Upcoming')+'</span><br>'+due.toLocaleString()+'</td><td>'+esc(log.summary)+'</td><td><button class="btn secondary" data-complete-followup="'+log.id+'">Mark complete</button></td></tr>';}).join("")+'</tbody></table>';
+    else $("followUpQueue").innerHTML = '<table><thead><tr><th>Customer</th><th>Due</th><th>Latest note</th><th>Action</th></tr></thead><tbody>'+openFollowUps.map(log=>{const e=state.enquiries.find(x=>x.id===log.enquiry_id);const due=new Date(log.follow_up_at);const overdue=due<=new Date();return '<tr><td><strong>'+esc(e?.customer_name||"Customer record")+'</strong><br><span class="muted">'+esc(e?.phone||"")+'</span></td><td><span class="pill">'+(overdue?'Due / overdue':'Upcoming')+'</span><br>'+due.toLocaleString()+'</td><td>'+esc(log.summary)+'</td><td><button class="btn secondary" data-complete-followup="'+log.id+'" '+(state.canManage?'':'disabled')+'>Mark complete</button></td></tr>';}).join("")+'</tbody></table>';
     if (!state.logs.length) { $("activityTable").innerHTML = '<div class="empty">No communication entries yet. Log each meaningful customer contact and next follow-up.</div>'; return; }
     $("activityTable").innerHTML = '<table><thead><tr><th>Date</th><th>Customer</th><th>Channel</th><th>Direction</th><th>Summary</th><th>Follow-up</th></tr></thead><tbody>'+state.logs.map(log=>{const e=state.enquiries.find(x=>x.id===log.enquiry_id);return '<tr><td>'+fmtDate(log.created_at)+'</td><td>'+esc(e?.customer_name||"Customer record")+'</td><td>'+esc(log.channel)+'</td><td>'+esc(log.direction)+'</td><td>'+esc(log.summary)+'</td><td>'+fmtDate(log.follow_up_at)+'</td></tr>';}).join("")+'</tbody></table>';
   }
@@ -179,7 +182,7 @@
   $("enquiryForm").addEventListener("submit",async event=>{
     event.preventDefault();setStatus("appStatus","Saving enquiry…");
     const value=id=>$(id).value.trim();
-    const record={customer_name:value("eName"),phone:value("ePhone"),email:value("eEmail")||null,business_name:value("eBusiness")||null,service:value("eService"),deadline:value("eDeadline")||null,project_brief:value("eBrief"),budget_range:value("eBudget")||null,target_audience:value("eAudience")||null,source:"manual",created_by:state.user.id};
+    const record={customer_name:value("eName"),phone:value("ePhone"),email:value("eEmail")||null,business_name:value("eBusiness")||null,service:value("eService"),deadline:value("eDeadline")||null,project_brief:value("eBrief"),budget_range:value("eBudget")||null,target_audience:value("eAudience")||null,source:"manual",created_by:state.user.id,assigned_to:state.user.id};
     const {error}=await db.from("customer_enquiries").insert(record);
     if(error){setStatus("appStatus","Could not save enquiry: "+error.message);return;}
     $("enquiryForm").reset();show("enquiryForm",false);await refreshAll();setStatus("appStatus","Enquiry saved.");
