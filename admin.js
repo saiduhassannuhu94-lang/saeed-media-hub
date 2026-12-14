@@ -4,7 +4,7 @@
   const { createClient } = window.supabase;
   const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   const $ = id => document.getElementById(id);
-  const state = { user:null, profile:null, canManage:false, enquiries:[], projects:[], quotes:[], logs:[], currentEnquiry:null };
+  const state = { user:null, profile:null, canManage:false, enquiries:[], projects:[], quotes:[], payments:[], logs:[], currentEnquiry:null };
   const statusLabels = {new:"New",reviewing:"Reviewing",quoted:"Quoted",approved:"Approved",in_progress:"In progress",completed:"Completed",declined:"Declined",archived:"Archived"};
   const projectLabels = {not_started:"Not started",in_progress:"In progress",waiting_for_customer:"Waiting for customer",review:"Review",completed:"Completed",cancelled:"Cancelled"};
   const quoteLabels = {draft:"Draft",sent:"Sent",accepted:"Accepted",rejected:"Rejected",expired:"Expired"};
@@ -90,11 +90,12 @@
       db.from("customer_enquiries").select("*").order("created_at",{ascending:false}),
       db.from("projects").select("*").order("created_at",{ascending:false}),
       db.from("quotes").select("*").order("created_at",{ascending:false}),
-      db.from("communication_logs").select("*").order("created_at",{ascending:false})
+      db.from("communication_logs").select("*").order("created_at",{ascending:false}),
+      state.canManage ? db.from("project_payments").select("*").order("received_at",{ascending:false}) : Promise.resolve({data:[],error:null})
     ]);
     const failed = results.find(result => result.error);
     if (failed) { setStatus("appStatus","Could not load records: " + failed.error.message); return; }
-    [state.enquiries,state.projects,state.quotes,state.logs] = results.map(result => result.data || []);
+    [state.enquiries,state.projects,state.quotes,state.logs,state.payments] = results.map(result => result.data || []);
     renderAll(); setStatus("appStatus","");
   }
 
@@ -104,7 +105,7 @@
     $("statProjects").textContent = state.projects.filter(p => ["not_started","in_progress","waiting_for_customer","review"].includes(p.status)).length;
     $("statQuotes").textContent = state.quotes.filter(q => ["draft","sent"].includes(q.status)).length;
     $("statFollowUps").textContent = state.logs.filter(log => log.follow_up_at && !log.follow_up_completed_at && new Date(log.follow_up_at) <= new Date()).length;
-    renderEnquiries(); renderProjects(); renderQuotes(); renderLogs(); populateLogEnquiries();
+    renderEnquiries(); renderProjects(); renderQuotes(); renderPayments(); renderLogs(); populateLogEnquiries(); populatePaymentProjects();
   }
 
   function renderEnquiries() {
@@ -122,6 +123,25 @@
   function renderQuotes() {
     if (!state.quotes.length) { $("quotesTable").innerHTML = '<div class="empty">No quotations have been recorded. Draft quotes will appear here.</div>'; return; }
     $("quotesTable").innerHTML = '<table><thead><tr><th>Customer</th><th>Amount</th><th>Scope</th><th>Valid until</th><th>Status</th><th>Delivery</th></tr></thead><tbody>'+state.quotes.map(q=>{const e=state.enquiries.find(x=>x.id===q.enquiry_id);const canPrepare=Boolean(whatsappNumber(e?.phone));return '<tr><td><strong>'+esc(e?.customer_name||"Customer record")+'</strong><br><span class="muted">'+esc(e?.phone||"No phone")+'</span></td><td><strong>'+money(q.amount)+'</strong></td><td>'+esc(q.scope.slice(0,100))+'</td><td>'+fmtDate(q.valid_until)+'</td><td><select data-quote-status="'+q.id+'" '+(state.canManage?'':'disabled')+'>'+Object.entries(quoteLabels).map(([v,l])=>'<option value="'+v+'" '+(q.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select></td><td><button class="btn secondary" data-prepare-quote="'+q.id+'" '+(!state.canManage||!canPrepare?'disabled title="A valid customer WhatsApp number is required"':'')+'>Prepare WhatsApp</button></td></tr>';}).join("")+'</tbody></table><p class="muted">This opens a message for staff to review and send. It does not send automatically. Mark a quote as Sent only after you have sent it.</p>';
+  }
+
+  function renderPayments() {
+    const received = state.payments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+    const outstanding = state.projects.reduce((sum,p)=>{
+      if(p.agreed_amount==null)return sum;
+      const paid=state.payments.filter(x=>x.project_id===p.id).reduce((n,x)=>n+Number(x.amount||0),0);
+      return sum+Math.max(0,Number(p.agreed_amount)-paid);
+    },0);
+    $("statReceived").textContent=money(received);
+    $("statOutstanding").textContent=money(outstanding);
+    show("financialStats",state.canManage); show("outstandingStats",state.canManage);
+    $("paymentsSummary").textContent=state.payments.length+" recorded payment(s). Totals are based only on saved payment records and project agreed amounts.";
+    if(!state.payments.length){$("paymentsTable").innerHTML='<div class="empty">No payments recorded yet. Record a deposit or final balance after funds are received.</div>';return;}
+    $("paymentsTable").innerHTML='<table><thead><tr><th>Project</th><th>Customer</th><th>Amount received</th><th>Method</th><th>Reference</th><th>Date received</th></tr></thead><tbody>'+state.payments.map(p=>{const project=state.projects.find(x=>x.id===p.project_id);const enquiry=state.enquiries.find(x=>x.id===project?.enquiry_id);return '<tr><td>'+esc(project?.project_name||"Project record")+'</td><td>'+esc(enquiry?.customer_name||"Customer record")+'</td><td><strong>'+money(p.amount)+'</strong></td><td>'+esc((p.payment_method||"").replace("_"," "))+'</td><td>'+esc(p.payment_reference||"Not supplied")+'</td><td>'+new Date(p.received_at).toLocaleString()+'</td></tr>';}).join("")+'</tbody></table><p class="muted">Payment records are append-only in this dashboard to preserve an audit trail. Corrections require an owner-reviewed adjustment process.</p>';
+  }
+
+  function populatePaymentProjects() {
+    $("payProject").innerHTML='<option value="">Choose a project</option>'+state.projects.map(p=>{const e=state.enquiries.find(x=>x.id===p.enquiry_id);return '<option value="'+p.id+'">'+esc(p.project_name)+' · '+esc(e?.customer_name||"Customer")+' · '+money(p.agreed_amount)+'</option>';}).join("");
   }
 
   function renderLogs() {
@@ -260,6 +280,27 @@
     $("projectDialog").close();$("projectForm").reset();$("detailDialog").close();await refreshAll();setStatus("appStatus","Project record created.");
   });
 
+  $("showPaymentForm").addEventListener("click",()=>{
+    if(!state.canManage){setStatus("appStatus","Only the owner or a manager can record payments.");return;}
+    $("paymentForm").reset();
+    populatePaymentProjects();
+    $("payReceivedAt").value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+    $("paymentDialog").showModal();
+  });
+  $("paymentForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!state.canManage||!state.user)return;
+    const amount=Number($("payAmount").value);
+    if(!Number.isFinite(amount)||amount<=0){setStatus("appStatus","Enter a payment amount greater than zero.");return;}
+    const project=state.projects.find(p=>p.id===$("payProject").value);
+    if(!project){setStatus("appStatus","Choose a valid project.");return;}
+    const record={project_id:project.id,amount,currency:"NGN",payment_method:$("payMethod").value,payment_reference:$("payReference").value.trim()||null,received_at:$("payReceivedAt").value?new Date($("payReceivedAt").value).toISOString():new Date().toISOString(),notes:$("payNotes").value.trim()||null,recorded_by:state.user.id};
+    setStatus("appStatus","Saving payment record…");
+    const {error}=await db.from("project_payments").insert(record);
+    if(error){setStatus("appStatus","Could not save payment: "+error.message);return;}
+    $("paymentDialog").close();$("paymentForm").reset();await refreshAll();setStatus("appStatus","Payment recorded. Revenue totals have been refreshed.");
+  });
+
   $("showLogForm").addEventListener("click",()=>show("logForm",true));
   $("cancelLog").addEventListener("click",()=>{ $("logForm").reset();show("logForm",false); });
   $("logForm").addEventListener("submit",async event=>{
@@ -272,7 +313,7 @@
 
   document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>{
     document.querySelectorAll("[data-tab]").forEach(tab=>tab.classList.toggle("active",tab===button));
-    ["enquiries","projects","quotes","activity"].forEach(name=>show("view-"+name,name===button.dataset.tab));
+    ["enquiries","projects","quotes","payments","activity"].forEach(name=>show("view-"+name,name===button.dataset.tab));
   }));
   document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$(button.dataset.close).close()));
 
