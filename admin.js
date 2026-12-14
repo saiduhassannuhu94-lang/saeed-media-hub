@@ -109,6 +109,29 @@
     $("statQuotes").textContent = state.quotes.filter(q => ["draft","sent"].includes(q.status)).length;
     $("statFollowUps").textContent = state.logs.filter(log => log.follow_up_at && !log.follow_up_completed_at && new Date(log.follow_up_at) <= new Date()).length;
     renderEnquiries(); renderProjects(); renderQuotes(); renderPayments(); renderFinance(); renderLogs(); populateLogEnquiries(); populatePaymentProjects(); populateExpenseProjects();
+    renderSalesFunnel();
+  }
+
+  function renderSalesFunnel() {
+    const enquiryCount = state.enquiries.length;
+    const quotedEnquiries = new Set(state.quotes.map(q => q.enquiry_id)).size;
+    const acceptedQuotes = state.quotes.filter(q => q.status === "accepted").length;
+    const projectCount = state.projects.length;
+    const stages = [
+      ["Enquiries", enquiryCount],
+      ["Enquiries with quotes", quotedEnquiries],
+      ["Accepted quotes", acceptedQuotes],
+      ["Projects created", projectCount]
+    ];
+    $("salesFunnel").innerHTML = stages.map(([label,count]) => '<div class="stat"><span>'+esc(label)+'</span><strong>'+count+'</strong></div>').join("");
+    const quoteRate = quotedEnquiries ? Math.round(acceptedQuotes / state.quotes.length * 100) : null;
+    const projectRate = acceptedQuotes ? Math.round(projectCount / acceptedQuotes * 100) : null;
+    const notes = [];
+    if (quoteRate !== null) notes.push("Quote acceptance: "+quoteRate+"% of recorded quotes");
+    if (projectRate !== null) notes.push("Accepted quote to project: "+projectRate+"%");
+    if (!state.quotes.length) notes.push("No quotations recorded yet, so conversion rates cannot be calculated.");
+    if (enquiryCount < 10) notes.push("Small sample: treat these counts as operational tracking, not a reliable performance trend.");
+    $("salesFunnelNote").textContent = notes.join(" · ");
   }
 
   function renderEnquiries() {
