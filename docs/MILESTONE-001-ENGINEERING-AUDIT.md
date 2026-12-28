@@ -3,42 +3,46 @@
 Audit date: 2026-12-28
 Scope: original Saeed Media Hub repository and linked Vercel/Supabase project.
 Branch: `integration/milestone-001-reconciliation`
-Production safety: no production branch, production deployment, live database schema, or live records were changed during this audit. The Vercel production deployment was independently checked and remains READY on `main` at commit `3ea37eb567de4e6933736d07cc96989596abd2bf`, aliased to `saeed-media-hub.vercel.app`.
+PR: https://github.com/saiduhassannuhu94-lang/saeed-media-hub/pull/4
+Current PR head: `092991ad8ec8b4160c1457c4f603c4db5ec1cfa2`
+Production safety: no production branch, production deployment, live database schema, or live records were changed during this audit. Production remains READY on `main` at the previously verified commit `3ea37eb567de4e6933736d07cc96989596abd2bf`.
 
 ## 1. Source integration
 
 - Integration branch is based on `feature/revenue-ready-service-packages`.
-- The branch comparison found only two required storefront reconciliations in shared source: `index.html` and `script.js`.
+- The branch comparison found two required storefront reconciliations in shared source: `index.html` and `script.js`.
 - Existing package, portfolio, privacy, terms, order, CSS and portfolio asset files were already present in the revenue-ready foundation; they were not recopied.
 - Homepage changes preserve the existing Staff Portal link.
-- The currently deployed `submit-customer-enquiry` Edge Function source was retrieved from Supabase and added to source control at `supabase/functions/submit-customer-enquiry/index.ts`.
-- Draft review: https://github.com/saiduhassannuhu94-lang/saeed-media-hub/pull/4
+- The deployed `submit-customer-enquiry` Edge Function source is checked into `supabase/functions/submit-customer-enquiry/index.ts`.
+- Exact source comparison was repeated against the currently deployed function: repository content and deployed `index.ts` match byte-for-byte (7,670 characters). The deployed function reports version 6 and SHA-256 `ed592cc8fd79d9a21464c2d88ff616ef651be04d71634953bd08830254694af1`.
 
-## 2. Preview and static checks
+## 2. Preview and validation
 
-- Vercel Preview deployment for commit `adff04352a3d55637410929dfaabfb96935ba15b` reached `READY`.
-- Vercel build events show source clone, `vercel build`, output completion and deployment completion.
-- `script.js` JavaScript parse check: PASS.
-- `showcase.js` JavaScript parse check: PASS.
-- `admin.js` JavaScript parse check: PASS.
+- Current PR head `092991ad8ec8b4160c1457c4f603c4db5ec1cfa2` has a Vercel Preview deployment in READY state.
+- Deployment ID: `dpl_37ygu4hTjEwwrE26vm9BPVeSaEpa`.
+- Preview URL: https://saeed-media-5br3ym5hm-saiduhassannuhu94-langs-projects.vercel.app
+- The protected preview was successfully fetched through Vercel's authenticated preview-fetch path. HTTP 200 was confirmed for `/`, `/packages.html`, `/order.html`, `/admin.html`, `/privacy.html` and `/terms.html`.
+- The homepage HTML returned the expected integrated tagline, customer quote CTA, services, portfolio, contact section and Staff Portal link.
+- JavaScript parse checks previously passed for `script.js`, `showcase.js`, `admin.js` and the inline order-form script.
 - Staff dashboard DOM audit: 142 static ID references checked against 111 HTML IDs; zero missing IDs and zero duplicate IDs.
-- Order form inline JavaScript parse check: PASS; five direct DOM ID references resolve, and the form payload field names match the deployed enquiry function's accepted input contract.
-- Frontend secret-pattern scan: no service-role key, OpenAI secret key, or shared AI beta-code reference found in the public homepage/staff-dashboard assets; the Supabase publishable key is present as expected.
+- Order form inline JavaScript parse check: five direct DOM ID references resolve, and the form payload field names match the deployed enquiry function's accepted input contract.
+- Frontend secret-pattern scan found no service-role key, OpenAI secret key or shared AI beta-code reference in public homepage/dashboard assets; the Supabase publishable key is expected.
 - Homepage local references checked: 39; missing local references: 0.
 - Local references checked on `packages.html`, `portfolio.html`, `order.html`, `privacy.html` and `terms.html`; missing local references: 0.
-- GitHub Actions workflow runs for the reviewed commit: none returned.
-- Browser-level interaction, form submission, authenticated staff access, mobile viewport and payment workflows have NOT been verified by these static checks.
-
-Preview URL (may require Vercel SSO): https://saeed-media-4tr0kce58-saiduhassannuhu94-langs-projects.vercel.app
+- GitHub Actions workflow runs for the reviewed commit were not returned.
+- These are HTTP/static checks, not a real browser interaction test. Form submission, authenticated staff access, mobile viewport behavior and payment workflows remain unverified. No customer data or payment was submitted.
 
 ## 3. Supabase infrastructure findings
 
-- Supabase project reports `ACTIVE_HEALTHY`.
-- Edge Function `submit-customer-enquiry` is listed as `ACTIVE`, version 6, with JWT verification disabled because it is a public customer form endpoint. The function performs its own input checks and uses server-side service credentials.
-- Database table listing and migration-history reads repeatedly failed with connection timeouts. Therefore live schema, RLS policies, migration history and function dependencies remain UNVERIFIED.
-- The checked-in migrations `202612140003_payment_receipts_and_verification_guard.sql` and `202612140003_project_expense_ledger.sql` share the same version prefix. Do not rename, reorder or apply migrations until the live migration ledger is read and reconciled.
-- The deployed enquiry function calls `public.consume_public_enquiry_limit`, but no checked-in migration defining that RPC was found. Its live existence and implementation are unverified. Enquiry submissions may fail closed if the RPC is absent.
-- Supabase currently lists `submit-customer-enquiry` as the only deployed Edge Function. `verify-paystack-payment` exists in the repository but is not listed as deployed.
+- Supabase control-plane project details report `ACTIVE_HEALTHY` for project `xzdpeejdgeiqgptvchlh`.
+- Database-backed reads remain unavailable: `list_tables`, `list_migrations` and a read-only `execute_sql` probe all failed with connection timeouts.
+- The project issue/check endpoint reports security, performance and health checks as `unavailable`, with the reason that the project is currently hibernated and should wake on a supported request. Therefore an `ACTIVE_HEALTHY` control-plane status is not sufficient evidence that database inspection is working.
+- Supabase branch listing returned no development branches.
+- The deployed `submit-customer-enquiry` Edge Function is ACTIVE, version 6, with JWT verification disabled for its public customer-form use case. It validates inputs and uses server-side service credentials.
+- The deployed function calls `public.consume_public_enquiry_limit`. No checked-in migration defining that RPC has been identified. Its live definition, existence and permissions remain unverified. Enquiry submissions may fail closed if it is absent.
+- The only deployed Edge Function returned by Supabase is `submit-customer-enquiry`. `verify-paystack-payment` exists in the repository but is not listed as deployed.
+- The checked-in migrations `202612140003_payment_receipts_and_verification_guard.sql` and `202612140003_project_expense_ledger.sql` share the same version prefix. Do not rename, reorder or apply migrations until the live migration ledger is available and reconciled.
+- The unified log query returned no available log sources/results during this inspection; this does not establish that the application has no errors.
 - Do not deploy the Paystack function until schema, RPC permissions, Paystack secrets, CORS, duplicate-reference handling and end-to-end verification have been reviewed.
 
 ## 4. Existing AI endpoint assessment
@@ -53,10 +57,10 @@ This is not suitable as the final SAEED MUSE company assistant. Replace the shar
 
 ## 5. Release blockers
 
-1. Restore reliable read-only Supabase inspection and capture the live table/column/constraint/RLS inventory.
+1. Restore reliable database connectivity and capture the live table/column/constraint/RLS/grant inventory.
 2. Read the applied migration ledger and resolve the duplicate migration version safely.
 3. Verify the deployed enquiry rate-limit RPC and add its canonical source/migration to the repository if missing.
-4. Verify all RLS policies and grants for staff profiles, enquiries, quotes, projects, communication logs, payments and expenses.
+4. Verify RLS policies and grants for staff profiles, enquiries, quotes, projects, communication logs, payments and expenses.
 5. Review Paystack verification against the live schema and test duplicate, invalid, mismatched and over-balance transactions in test mode. Replace the current read-then-insert balance check with an atomic database operation/locking strategy before enabling gateway payments; concurrent verified payments could otherwise both pass the same remaining-balance check.
 6. Replace the beta-code AI endpoint design with authenticated staff-only SAEED MUSE architecture.
 7. Complete browser-level smoke tests on Android and desktop.
