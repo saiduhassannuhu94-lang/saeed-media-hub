@@ -22,6 +22,7 @@ Production safety: no production branch, production deployment, live database sc
 - `showcase.js` JavaScript parse check: PASS.
 - `admin.js` JavaScript parse check: PASS.
 - Staff dashboard DOM audit: 142 static ID references checked against 111 HTML IDs; zero missing IDs and zero duplicate IDs.
+- Order form inline JavaScript parse check: PASS; five direct DOM ID references resolve, and the form payload field names match the deployed enquiry function's accepted input contract.
 - Frontend secret-pattern scan: no service-role key, OpenAI secret key, or shared AI beta-code reference found in the public homepage/staff-dashboard assets; the Supabase publishable key is present as expected.
 - Homepage local references checked: 39; missing local references: 0.
 - Local references checked on `packages.html`, `portfolio.html`, `order.html`, `privacy.html` and `terms.html`; missing local references: 0.
