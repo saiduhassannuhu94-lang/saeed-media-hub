@@ -4,7 +4,6 @@ Audit date: 2026-12-28
 Scope: original Saeed Media Hub repository and linked Vercel/Supabase project.
 Branch: `integration/milestone-001-reconciliation`
 PR: https://github.com/saiduhassannuhu94-lang/saeed-media-hub/pull/4
-Current PR head: `092991ad8ec8b4160c1457c4f603c4db5ec1cfa2`
 Production safety: no production branch, production deployment, live database schema, or live records were changed during this audit. Production remains READY on `main` at the previously verified commit `3ea37eb567de4e6933736d07cc96989596abd2bf`.
 
 ## 1. Source integration
@@ -18,7 +17,7 @@ Production safety: no production branch, production deployment, live database sc
 
 ## 2. Preview and validation
 
-- Current PR head `092991ad8ec8b4160c1457c4f603c4db5ec1cfa2` has a Vercel Preview deployment in READY state.
+- The app-source revision `092991ad8ec8b4160c1457c4f603c4db5ec1cfa2` has a Vercel Preview deployment in READY state. Subsequent commits on this PR only update this audit document.
 - Deployment ID: `dpl_37ygu4hTjEwwrE26vm9BPVeSaEpa`.
 - Preview URL: https://saeed-media-5br3ym5hm-saiduhassannuhu94-langs-projects.vercel.app
 - The protected preview was successfully fetched through Vercel's authenticated preview-fetch path. HTTP 200 was confirmed for `/`, `/packages.html`, `/order.html`, `/admin.html`, `/privacy.html` and `/terms.html`.
