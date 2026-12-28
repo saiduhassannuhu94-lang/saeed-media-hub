@@ -45,6 +45,12 @@ Production safety: no production branch, production deployment, live database sc
 - The unified log query returned no available log sources/results during this inspection; this does not establish that the application has no errors.
 - Do not deploy the Paystack function until schema, RPC permissions, Paystack secrets, CORS, duplicate-reference handling and end-to-end verification have been reviewed.
 
+
+### Additional authorization and origin review
+
+- The staff dashboard loads records using the authenticated Supabase client. Its `owner/admin` checks mostly hide or disable management controls in the browser; several delegated update handlers do not repeat the role check before issuing database writes. Browser controls are not an authorization boundary. Database RLS and grants must independently restrict manager-only changes, payment records, expenses and other protected data. This cannot be signed off until the live policies and grants are inspected and tested with staff accounts of each role.
+- The deployed public enquiry function's CORS helper accepts any HTTPS hostname matching the team's Vercel preview naming pattern, not only one fixed preview deployment. This is not a substitute for authorization on a public endpoint, but the preview-origin rule should be narrowed to approved preview origins or deliberately documented before release.
+
 ## 4. Existing AI endpoint assessment
 
 `api/chat.js` currently:
