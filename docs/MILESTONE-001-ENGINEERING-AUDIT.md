@@ -20,6 +20,8 @@ Production safety: no production branch, production deployment, live database sc
 - Vercel build events show source clone, `vercel build`, output completion and deployment completion.
 - `script.js` JavaScript parse check: PASS.
 - `showcase.js` JavaScript parse check: PASS.
+- `admin.js` JavaScript parse check: PASS.
+- Staff dashboard DOM audit: 142 static ID references checked against 111 HTML IDs; zero missing IDs and zero duplicate IDs.
 - Homepage local references checked: 39; missing local references: 0.
 - Local references checked on `packages.html`, `portfolio.html`, `order.html`, `privacy.html` and `terms.html`; missing local references: 0.
 - GitHub Actions workflow runs for the reviewed commit: none returned.
