@@ -18,9 +18,10 @@ document.addEventListener("DOMContentLoaded", () => {
     loader.style.visibility = "hidden";
     loader.style.pointerEvents = "none";
 
+    // Match the 700ms CSS fade, with a small completion buffer.
     window.setTimeout(() => {
         loader.style.display = "none";
-    }, 250);
+    }, 750);
 }, { once: true });
 
 
