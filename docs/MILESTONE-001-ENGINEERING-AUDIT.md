@@ -56,7 +56,7 @@ This is not suitable as the final SAEED MUSE company assistant. Replace the shar
 2. Read the applied migration ledger and resolve the duplicate migration version safely.
 3. Verify the deployed enquiry rate-limit RPC and add its canonical source/migration to the repository if missing.
 4. Verify all RLS policies and grants for staff profiles, enquiries, quotes, projects, communication logs, payments and expenses.
-5. Review Paystack verification against the live schema and test duplicate, invalid, mismatched and over-balance transactions in test mode.
+5. Review Paystack verification against the live schema and test duplicate, invalid, mismatched and over-balance transactions in test mode. Replace the current read-then-insert balance check with an atomic database operation/locking strategy before enabling gateway payments; concurrent verified payments could otherwise both pass the same remaining-balance check.
 6. Replace the beta-code AI endpoint design with authenticated staff-only SAEED MUSE architecture.
 7. Complete browser-level smoke tests on Android and desktop.
 
