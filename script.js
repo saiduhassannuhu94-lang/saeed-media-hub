@@ -8,27 +8,21 @@
    1. PREMIUM PAGE LOADER
    ========================================= */
 
-window.addEventListener("load", () => {
-
+document.addEventListener("DOMContentLoaded", () => {
     const loader = document.getElementById("loader");
-
     if (!loader) return;
 
-    setTimeout(() => {
+    // Reveal the usable page as soon as the HTML is ready.
+    // Do not wait for third-party scripts, fonts, or every image to finish.
+    loader.style.opacity = "0";
+    loader.style.visibility = "hidden";
+    loader.style.pointerEvents = "none";
 
-        loader.style.opacity = "0";
-        loader.style.visibility = "hidden";
-        loader.style.pointerEvents = "none";
-
-        setTimeout(() => {
-
-            loader.style.display = "none";
-
-        }, 700);
-
-    }, 1200);
-
-});
+    // Match the 700ms CSS fade, with a small completion buffer.
+    window.setTimeout(() => {
+        loader.style.display = "none";
+    }, 750);
+}, { once: true });
 
 
 /* =========================================
