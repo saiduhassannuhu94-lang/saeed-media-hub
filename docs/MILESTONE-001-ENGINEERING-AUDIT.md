@@ -3,7 +3,7 @@
 Audit date: 2026-12-28
 Scope: original Saeed Media Hub repository and linked Vercel/Supabase project.
 Branch: `integration/milestone-001-reconciliation`
-Production safety: no production branch, production deployment, live database schema, or live records were changed during this audit.
+Production safety: no production branch, production deployment, live database schema, or live records were changed during this audit. The Vercel production deployment was independently checked and remains READY on `main` at commit `3ea37eb567de4e6933736d07cc96989596abd2bf`, aliased to `saeed-media-hub.vercel.app`.
 
 ## 1. Source integration
 
