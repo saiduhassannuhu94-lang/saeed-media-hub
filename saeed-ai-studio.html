@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07110e">
+<meta name="description" content="SAEED AI video generation workspace by Saeed Media Hub.">
+<title>SAEED AI Studio | Saeed Media Hub</title>
+<link rel="stylesheet" href="saeed-ai-studio.css">
+<script src="saeed-ai-studio.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="index.html" aria-label="Saeed Media Hub home"><span class="brand-mark">S</span><span><strong>SAEED AI</strong><small>by Saeed Media Hub</small></span></a>
+<div class="top-actions"><span class="environment"><i></i> Foundation preview</span><a class="back-link" href="index.html">Back to Hub</a></div>
+</header>
+<main class="workspace">
+<section class="intro"><p class="eyebrow">AI VIDEO WORKSPACE</p><h1>Make the scene<br><span>you imagine.</span></h1><p class="intro-copy">Turn a clear creative direction into a video. Start with a prompt or a reference image. Your projects will live inside your Saeed Media Hub workspace.</p></section>
+<section class="studio-grid" aria-label="Video generation controls">
+<form class="panel composer" id="generationForm">
+<div class="panel-heading"><div><p class="eyebrow">01 / CREATIVE INPUT</p><h2>Describe your video</h2></div><span class="step-tag">Generator</span></div>
+<label class="field-label" for="prompt">Your prompt</label>
+<textarea id="prompt" name="prompt" maxlength="2000" rows="6" placeholder="Describe the subject, action, environment, camera movement, lighting and visual style..." required></textarea>
+<div class="prompt-meta"><span>Be specific. Describe what the camera sees.</span><span id="promptCount">0 / 2000</span></div>
+<div class="upload-area" id="uploadArea"><input id="referenceImage" name="referenceImage" type="file" accept="image/png,image/jpeg,image/webp"><div class="upload-icon" aria-hidden="true">＋</div><div><strong>Add a reference image</strong><p>PNG, JPG or WebP · local preview only in this foundation build</p></div><span class="upload-action">Choose image</span></div>
+<div class="reference-preview hidden" id="referencePreview"><img id="referenceThumb" alt="Selected reference image preview"><div><strong id="referenceName"></strong><small id="referenceSize"></small></div><button type="button" class="remove-file" id="removeReference">Remove</button></div>
+<div class="settings"><div class="setting"><label class="field-label" for="aspectRatio">Aspect ratio</label><select id="aspectRatio" name="aspectRatio"><option value="16:9">16:9 · Landscape</option><option value="9:16">9:16 · Portrait</option><option value="1:1">1:1 · Square</option></select></div><div class="setting"><label class="field-label" for="duration">Clip duration</label><select id="duration" name="duration"><option value="5">5 seconds</option><option value="8" selected>8 seconds</option><option value="10">10 seconds</option></select></div></div>
+<button class="generate-button" type="submit" id="generateButton"><span>Prepare generation</span><span aria-hidden="true">↗</span></button>
+<p class="form-note">This preview does not submit files or prompts to an AI provider. Provider connection and secure sign-in are the next implementation gates.</p>
+<div class="notice hidden" id="generationNotice" role="status" aria-live="polite"></div>
+</form>
+<aside class="side-column">
+<section class="panel preview-panel"><div class="panel-heading"><div><p class="eyebrow">02 / OUTPUT</p><h2>Video preview</h2></div><span class="status-pill">Not connected</span></div><div class="video-placeholder"><div class="play-mark">▶</div><strong>Your generated video will appear here</strong><p>Connect a video provider to enable real generation.</p></div><div class="output-meta"><span>Output status</span><strong>Awaiting provider setup</strong></div></section>
+<section class="panel checklist"><p class="eyebrow">BUILD STATUS</p><h2>Generator foundation</h2><ul><li class="done"><span>✓</span> Workspace interface</li><li class="done"><span>✓</span> Prompt and output settings</li><li class="done"><span>✓</span> Local reference preview</li><li><span>○</span> Secure customer sign-in</li><li><span>○</span> Video provider connection</li><li><span>○</span> Real generation jobs and storage</li></ul></section>
+</aside>
+</section>
+<footer>SAEED AI · A creative technology product of Saeed Media Hub</footer>
+</main>
+</body>
+</html>
